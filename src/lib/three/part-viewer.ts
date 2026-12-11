@@ -68,19 +68,21 @@ export async function createPartViewer(canvas: HTMLCanvasElement, url: string): 
   let width = 0;
   let height = 0;
 
-  // A flat part seen edge-on is a thin line, and any flip from face to back passes that view.
-  // So the face and the back each get a long, slow tilt, and the flip between them is short and
-  // steep (cubic in-out), in the middle of the stretch where the stage is held on screen
-  // (progress 0.4–0.6 for a 150svh section). Near edge-on lasts about 1% of the scroll.
-  const FLIP_AT = 0.46;
-  const FLIP_LEN = 0.08;
+  // The part keeps moving for as long as it is on screen, so the scene never looks frozen:
+  // - it swings slowly like a clock hand (about the view axis: this never shows it edge-on)
+  //   and sways from side to side;
+  // - across the stretch where the stage is held (progress 0.4–0.6 for a 150svh section) it
+  //   flips over to show its back. A flat part seen edge-on is a thin line and any flip passes
+  //   that view, so the flip eases in and out (cubic) and is steepest there: near edge-on lasts
+  //   about 1% of the scroll, while the whole turn plays over about a third of a screen.
+  const FLIP_FROM = 0.34;
+  const FLIP_TO = 0.66;
   const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
   const render = () => {
-    const t = Math.min(1, Math.max(0, (progress - FLIP_AT) / FLIP_LEN));
-    const tilt = (progress - 0.5) * 0.5; // slow drift across the whole scene
-    roll.rotation.x = -0.3 + tilt + easeInOut(t) * Math.PI;
-    pivot.rotation.set(0.3, -0.5 + progress * 0.7, 0.1);
+    const t = Math.min(1, Math.max(0, (progress - FLIP_FROM) / (FLIP_TO - FLIP_FROM)));
+    roll.rotation.x = -0.3 + easeInOut(t) * Math.PI;
+    pivot.rotation.set(0.3, -0.7 + progress * 1.2, 0.1 + (progress - 0.5) * 1.4);
     renderer.render(scene, camera);
   };
 
