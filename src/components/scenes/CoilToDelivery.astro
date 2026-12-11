@@ -1,0 +1,508 @@
+---
+/**
+ * H3 "From Coil to Delivery" (PRD §7.1, §8.2).
+ * - Desktop (≥1024 × ≥640, motion allowed): pinned for 300vh; the track of 5 stations
+ *   moves left, the coil turns and the strip line draws from station to station.
+ * - Mobile (motion allowed): vertical stepper, no pin; the line draws down with scroll.
+ * - Reduced motion / no JS: the static layout below, fully drawn.
+ * Everything is scrubbed: scroll position is the only clock.
+ */
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import { l, ui, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+  /** id of the element right after the scene, for the skip link */
+  nextId: string;
+}
+
+const { lang, nextId } = Astro.props;
+const flow = (await getEntry('processFlow', 'process-flow'))?.data;
+if (!flow) throw new Error('src/content/singletons/process-flow.yaml is missing');
+const s = ui[lang].scene;
+const rings = [56, 50, 44, 38, 32];
+---
+
+<section id="coil-to-delivery" class="c2d" aria-labelledby="c2d-title">
+  <div class="c2d-frame">
+    <header class="c2d-head">
+      <div>
+        <p class="c2d-eyebrow">{l(flow.eyebrow, lang)}</p>
+        <h2 id="c2d-title" class="c2d-title">{l(flow.heading, lang)}</h2>
+      </div>
+      <div class="c2d-aside">
+        <p class="c2d-intro">{l(flow.intro, lang)}</p>
+        <a class="c2d-skip" href={`#${nextId}`}>{s.skip}<span aria-hidden="true"> ↓</span></a>
+      </div>
+    </header>
+
+    <div class="c2d-viewport">
+      <div class="c2d-track">
+        <div class="c2d-lead" aria-hidden="true">
+          <span class="c2d-line"><span class="c2d-seg"></span></span>
+          <div class="c2d-coil">
+            <svg viewBox="0 0 120 120" width="120" height="120">
+              {rings.map((r) => <circle class="c2d-ring" cx="60" cy="60" r={r} />)}
+              <circle cx="60" cy="60" r="22" fill="#111814" stroke="#c9cec9" stroke-width="2" />
+              <path d="M60 42v-8M75.6 69l6.9 4M44.4 69l-6.9 4" stroke="#c9cec9" stroke-width="3" stroke-linecap="round" />
+              <circle cx="60" cy="60" r="6" fill="#f0a500" />
+              <path d="M60 4 A56 56 0 0 1 99.6 20.4" fill="none" stroke="#f0a500" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <ol class="c2d-steps">
+          {flow.steps.map((step, i) => (
+            <li class="c2d-step">
+              <span class="c2d-rail" aria-hidden="true">
+                <span class="c2d-node"><span class="c2d-node-fill"></span></span>
+                {i < flow.steps.length - 1 && <span class="c2d-line"><span class="c2d-seg"></span></span>}
+              </span>
+              <figure class="c2d-photo">
+                <Image
+                  src={step.photo}
+                  alt={l(step.alt, lang)}
+                  widths={[400, 640, 960]}
+                  sizes="(min-width: 1024px) 34vw, 90vw"
+                  loading="eager"
+                  fetchpriority="low"
+                  decoding="async"
+                />
+                <span class="c2d-shade" aria-hidden="true"></span>
+              </figure>
+              <p class="c2d-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+              <h3 class="c2d-step-title">{l(step.title, lang)}</h3>
+              <p class="c2d-body">{l(step.body, lang)}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+
+    <div class="c2d-progress" aria-hidden="true"><span class="c2d-progress-bar"></span></div>
+  </div>
+</section>
+
+<style>
+  /* ---------- Base: static vertical stepper (mobile, reduced motion, no JS) ---------- */
+  .c2d {
+    --rail-x: 32px; /* centre of the vertical rail */
+    --node: 22px;
+    --line: 3px;
+    --gap: 40px;
+    background: var(--color-graphite);
+    color: var(--color-paper);
+    overflow: clip;
+  }
+  .c2d-frame {
+    position: relative;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 72px 20px 80px;
+  }
+  .c2d-head {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .c2d-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-amber);
+  }
+  .c2d-title {
+    margin-top: 8px;
+    font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem);
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .c2d-intro {
+    max-width: 52ch;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-steel);
+  }
+  .c2d-skip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 4px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-brand-light);
+    text-underline-offset: 4px;
+  }
+  .c2d-skip:hover {
+    color: var(--color-paper);
+    text-decoration: underline;
+  }
+
+  .c2d-track {
+    position: relative;
+  }
+  .c2d-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Lead: the coil, with the strip leaving it towards station 1 */
+  .c2d-lead {
+    position: relative;
+    height: 104px;
+  }
+  .c2d-coil {
+    position: absolute;
+    top: 0;
+    left: calc(var(--rail-x) - 36px);
+    width: 72px;
+    height: 72px;
+    z-index: 1;
+  }
+  .c2d-coil svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .c2d-ring {
+    fill: none;
+    stroke: var(--color-steel);
+    stroke-width: 2.5;
+  }
+  .c2d-ring:first-child {
+    fill: var(--color-graphite-2);
+  }
+  .c2d-lead .c2d-line {
+    top: 36px;
+    bottom: 0;
+  }
+
+  /* Rail: node + line segment to the next node */
+  .c2d-step {
+    position: relative;
+    padding-left: calc(var(--rail-x) * 2 + 8px);
+    padding-bottom: var(--gap);
+  }
+  .c2d-rail {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--rail-x) * 2);
+  }
+  .c2d-node {
+    position: absolute;
+    top: 0;
+    left: calc(var(--rail-x) - var(--node) / 2);
+    width: var(--node);
+    height: var(--node);
+    border-radius: 50%;
+    border: 2px solid rgb(201 206 201 / 0.55);
+    background: var(--color-graphite);
+    z-index: 1;
+  }
+  .c2d-node-fill {
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: var(--color-amber);
+  }
+  .c2d-line {
+    position: absolute;
+    left: calc(var(--rail-x) - var(--line) / 2);
+    width: var(--line);
+    top: var(--node);
+    bottom: 0;
+    background: rgb(245 243 238 / 0.16);
+  }
+  .c2d-seg {
+    position: absolute;
+    inset: 0;
+    background: var(--color-amber);
+    transform-origin: 50% 0;
+  }
+
+  .c2d-photo {
+    position: relative;
+    margin: 0 0 16px;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--color-graphite-2);
+  }
+  .c2d-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .c2d-shade {
+    position: absolute;
+    inset: 0;
+    background: var(--color-graphite);
+    opacity: 0;
+  }
+  .c2d-num {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-amber);
+  }
+  .c2d-step-title {
+    margin-top: 4px;
+    font-size: 1.375rem;
+    line-height: 1.2;
+    font-weight: 600;
+  }
+  .c2d-body {
+    margin-top: 6px;
+    max-width: 44ch;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--color-steel);
+  }
+  .c2d-progress {
+    display: none;
+  }
+
+  /* ---------- Desktop static: one horizontal row ---------- */
+  @media (min-width: 1024px) {
+    .c2d {
+      --rail-y: 11px; /* centre of the horizontal rail */
+      --lead-w: 150px;
+      --gap: 28px;
+    }
+    .c2d-frame {
+      padding: 96px 32px;
+    }
+    .c2d-head {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: end;
+      gap: 48px;
+      margin-bottom: 48px;
+    }
+    .c2d-track {
+      display: flex;
+      align-items: flex-start;
+    }
+    .c2d-lead {
+      flex: 0 0 var(--lead-w);
+      height: 140px;
+    }
+    .c2d-coil {
+      /* the strip leaves the top of the coil along the rail */
+      top: calc(var(--rail-y) - 4px);
+      left: 8px;
+      width: 120px;
+      height: 120px;
+    }
+    .c2d-lead .c2d-line {
+      top: calc(var(--rail-y) - var(--line) / 2);
+      bottom: auto;
+      left: 68px;
+      right: 0;
+      width: auto;
+      height: var(--line);
+    }
+    .c2d-steps {
+      display: flex;
+      flex: 1 1 auto;
+      gap: var(--gap);
+      min-width: 0;
+    }
+    .c2d-step {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: calc(var(--node) + 22px) 0 0;
+    }
+    .c2d-rail {
+      inset: 0 calc(var(--gap) * -1) auto 0;
+      width: auto;
+      height: var(--node);
+    }
+    .c2d-node {
+      top: 0;
+      left: 0;
+    }
+    .c2d-line {
+      top: calc(var(--rail-y) - var(--line) / 2);
+      left: var(--node);
+      right: 0;
+      bottom: auto;
+      width: auto;
+      height: var(--line);
+    }
+    .c2d-seg {
+      transform-origin: 0 50%;
+    }
+  }
+
+  /* ---------- Desktop with motion: pinned full-height frame, wide horizontal track ---------- */
+  @media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+    :global(html.js) .c2d {
+      --gap: 56px;
+      /* the card shrinks on short screens so the whole frame fits in one viewport */
+      --card-w: min(34vw, calc((100svh - 460px) * 1.5), 480px);
+    }
+    :global(html.js) .c2d-frame {
+      display: flex;
+      flex-direction: column;
+      height: 100svh;
+      max-width: none;
+      padding: 40px 0;
+    }
+    :global(html.js) .c2d-head {
+      width: 100%;
+      max-width: 80rem;
+      margin: 0 auto 32px;
+      padding-inline: 32px;
+    }
+    :global(html.js) .c2d-viewport {
+      display: flex;
+      align-items: center;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+      padding-inline: max(32px, calc((100vw - 80rem) / 2 + 32px));
+    }
+    :global(html.js) .c2d-track {
+      flex: none;
+      width: max-content;
+      will-change: transform;
+    }
+    :global(html.js) .c2d-steps {
+      flex: none;
+    }
+    :global(html.js) .c2d-step {
+      flex: 0 0 var(--card-w);
+      width: var(--card-w);
+    }
+    :global(html.js) .c2d-step:last-child .c2d-rail {
+      right: 0;
+    }
+    :global(html.js) .c2d-progress {
+      display: block;
+      position: absolute;
+      left: max(32px, calc((100vw - 80rem) / 2 + 32px));
+      right: max(32px, calc((100vw - 80rem) / 2 + 32px));
+      bottom: 20px;
+      height: 2px;
+      background: rgb(245 243 238 / 0.16);
+    }
+    :global(html.js) .c2d-progress-bar {
+      position: absolute;
+      inset: 0;
+      background: var(--color-amber);
+      transform-origin: 0 50%;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, MQ } from '../../lib/motion/gsap';
+
+  const root = document.getElementById('coil-to-delivery');
+
+  if (root) {
+    const all = (sel: string) => Array.from(root.querySelectorAll<HTMLElement>(sel));
+    const viewport = root.querySelector<HTMLElement>('.c2d-viewport')!;
+    const track = root.querySelector<HTMLElement>('.c2d-track')!;
+    const coil = root.querySelector<HTMLElement>('.c2d-coil')!;
+    const bar = root.querySelector<HTMLElement>('.c2d-progress-bar')!;
+    const rings = all('.c2d-ring');
+    const lines = all('.c2d-line'); // lead strip + one per station except the last
+    const segs = all('.c2d-seg'); // the drawn part of each line, same order
+    const fills = all('.c2d-node-fill');
+    const shades = all('.c2d-shade');
+
+    gsap.matchMedia().add(MQ, (ctx) => {
+      const { desktop } = ctx.conditions as { desktop: boolean; mobile: boolean };
+
+      if (desktop) {
+        // Each segment gets an equal share of the scroll; a station lights up as the strip reaches it.
+        // The track follows the strip's head, keeping it at FOCUS of the visible width, and stops
+        // at both ends, so the station that is lighting up is always on screen.
+        const n = segs.length;
+        const FOCUS = 0.4;
+        const measure = () => {
+          const cs = getComputedStyle(viewport);
+          const inner = viewport.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+          const origin = track.getBoundingClientRect().left; // differences ignore the track's own transform
+          const spans = lines.map((line) => {
+            const r = line.getBoundingClientRect();
+            return [r.left - origin, r.right - origin] as const;
+          });
+          return { inner, travel: Math.max(0, track.scrollWidth - inner), spans };
+        };
+        let m = measure();
+        const setX = gsap.quickSetter(track, 'x', 'px');
+        const head = { p: 0 };
+        const follow = () => {
+          const i = Math.min(n - 1, Math.floor(head.p * n));
+          const [a, b] = m.spans[i];
+          const at = a + (b - a) * (head.p * n - i);
+          setX(gsap.utils.clamp(-m.travel, 0, m.inner * FOCUS - at));
+        };
+
+        const tl = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: {
+            trigger: root,
+            start: 'top top',
+            end: '+=300%',
+            pin: true,
+            scrub: 0.6,
+            onRefreshInit: () => { m = measure(); },
+            onRefresh: follow,
+          },
+        });
+        tl.fromTo(head, { p: 0 }, { p: 1, duration: 1, onUpdate: follow }, 0)
+          .fromTo(coil, { rotation: 0 }, { rotation: 540, duration: 1 }, 0)
+          .fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 1.1 }, 0);
+        rings.forEach((ring, i) => {
+          tl.fromTo(ring, { opacity: 1 }, { opacity: 0.25, duration: 1 / rings.length }, i / rings.length);
+        });
+        segs.forEach((seg, i) => {
+          tl.fromTo(seg, { scaleX: 0 }, { scaleX: 1, duration: 1 / n }, i / n);
+        });
+        fills.forEach((fill, i) => {
+          const at = (i + 1) / n - 0.03;
+          tl.fromTo(fill, { opacity: 0 }, { opacity: 1, duration: 0.04 }, at);
+          tl.fromTo(shades[i], { opacity: 0.68 }, { opacity: 0, duration: 0.08 }, at - 0.02);
+        });
+        tl.to({}, { duration: 0.1 }, 1); // short hold on the last station before unpinning
+        return;
+      }
+
+      // Mobile: no pin. The strip's head follows a line at 62% of the viewport height.
+      const scrub = 0.4;
+      gsap.fromTo(coil, { rotation: 0 }, {
+        rotation: 360,
+        ease: 'none',
+        scrollTrigger: { trigger: track, start: 'top 75%', end: 'bottom 62%', scrub },
+      });
+      segs.forEach((seg) => {
+        gsap.fromTo(seg, { scaleY: 0 }, {
+          scaleY: 1,
+          ease: 'none',
+          scrollTrigger: { trigger: seg.parentElement, start: 'top 62%', end: 'bottom 62%', scrub },
+        });
+      });
+      fills.forEach((fill, i) => {
+        const node = fill.parentElement;
+        gsap.fromTo(fill, { opacity: 0 }, {
+          opacity: 1,
+          ease: 'none',
+          scrollTrigger: { trigger: node, start: 'top 63%', end: 'top 60%', scrub },
+        });
+        gsap.fromTo(shades[i], { opacity: 0.68 }, {
+          opacity: 0,
+          ease: 'none',
+          scrollTrigger: { trigger: node, start: 'top 70%', end: 'top 55%', scrub },
+        });
+      });
+    });
+  }
+</script>

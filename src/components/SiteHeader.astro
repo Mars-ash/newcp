@@ -1,0 +1,65 @@
+---
+import { getEntry } from 'astro:content';
+import { locales, switchLangPath, ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const site = (await getEntry('site', 'site'))?.data;
+if (!site) throw new Error('src/content/singletons/site.yaml is missing');
+
+const t = ui[lang];
+const tel = site.phone.replace(/\s+/g, '');
+---
+
+<header class="border-b border-rule bg-paper">
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-3 lg:px-8">
+    <a href={`/${lang}/`} class="flex items-baseline gap-3 rounded-sm">
+      <span class="text-[1.625rem] leading-none font-bold tracking-wide text-brand">BMI</span>
+      <span class="hidden font-mono text-xs tracking-wider text-muted uppercase sm:inline">{site.name}</span>
+    </a>
+
+    <div class="flex items-center gap-1 sm:gap-3">
+      <a
+        href={`tel:${tel}`}
+        class="inline-flex h-11 items-center gap-2 rounded px-2 text-sm font-medium text-ink hover:text-brand"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
+        </svg>
+        <span class="sr-only lg:not-sr-only">{site.phone}</span>
+        <span class="sr-only">{t.nav.call}</span>
+      </a>
+
+      <nav aria-label={t.langSwitch.label} class="flex h-11 items-center font-mono text-sm">
+        {locales.map((l, i) => (
+          <>
+            {i > 0 && <span aria-hidden="true" class="px-0.5 text-muted">|</span>}
+            {l === lang ? (
+              <span aria-current="true" class="px-1.5 font-medium text-ink">{l.toUpperCase()}</span>
+            ) : (
+              <a
+                href={switchLangPath(Astro.url.pathname, l)}
+                hreflang={l}
+                lang={l}
+                class="inline-flex h-11 items-center px-1.5 text-muted underline-offset-4 hover:text-brand hover:underline"
+              >
+                <span aria-hidden="true">{l.toUpperCase()}</span>
+                <span class="sr-only">{t.langSwitch.other}</span>
+              </a>
+            )}
+          </>
+        ))}
+      </nav>
+
+      <a
+        href="#kontak"
+        class="ml-1 inline-flex h-11 items-center rounded bg-brand px-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-dark sm:px-5"
+      >
+        {t.nav.rfq}
+      </a>
+    </div>
+  </div>
+</header>

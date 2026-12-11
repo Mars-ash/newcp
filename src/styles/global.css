@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens: PRD §11 (palette approved 2026-12-10).
+ * amber is a highlight for dark backgrounds only: never text on light (2.1:1).
+ */
+@theme {
+  --color-brand: #047235;
+  --color-brand-dark: #035a28;
+  --color-brand-light: #06a34c;
+  --color-graphite: #0a0f0d;
+  --color-graphite-2: #111814;
+  --color-paper: #f5f3ee;
+  --color-ink: #16181a;
+  --color-amber: #f0a500;
+
+  /* Supporting neutrals used in the approved preview */
+  --color-steel: #c9cec9; /* secondary text on graphite */
+  --color-muted: #4a524e; /* secondary text on paper and white */
+  --color-rule: #d9d5cc; /* hairlines on paper */
+
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-light);
+    outline-offset: 3px;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}

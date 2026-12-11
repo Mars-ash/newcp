@@ -1,0 +1,154 @@
+---
+/**
+ * H6 3D part (PRD §8.6), Phase 0 spike version.
+ * The canvas sticks while the section scrolls; scroll progress drives the rotation.
+ * three.js and the model load only when the section is about one viewport away.
+ * Reduced motion, no WebGL or Save-Data: the fallback stays (a poster render comes in Phase 2).
+ */
+interface Props {
+  model: string;
+  title: string;
+  caption: string;
+  fallback: string;
+}
+const { model, title, caption, fallback } = Astro.props;
+---
+
+<section class="p3d" data-model={model} aria-label={title}>
+  <div class="p3d-sticky">
+    <div class="p3d-text">
+      <h2 class="p3d-title">{title}</h2>
+      <p class="p3d-caption">{caption}</p>
+      <p class="p3d-status" aria-live="polite"></p>
+    </div>
+    <div class="p3d-stage">
+      <canvas class="p3d-canvas" aria-hidden="true"></canvas>
+      <p class="p3d-fallback">{fallback}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .p3d {
+    position: relative;
+    background: var(--color-graphite);
+    color: var(--color-paper);
+  }
+  .p3d-sticky {
+    display: grid;
+    gap: 24px;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 72px 20px;
+  }
+  .p3d-title {
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .p3d-caption {
+    margin-top: 12px;
+    max-width: 44ch;
+    color: var(--color-steel);
+    line-height: 1.55;
+  }
+  .p3d-status {
+    margin-top: 12px;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--color-amber);
+  }
+  .p3d-stage {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 6px;
+    background: var(--color-graphite-2);
+  }
+  .p3d-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+  .p3d-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    text-align: center;
+    color: var(--color-steel);
+  }
+  .p3d.is-ready .p3d-canvas {
+    opacity: 1;
+  }
+  .p3d.is-ready .p3d-fallback {
+    visibility: hidden;
+  }
+
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    :global(html.js) .p3d {
+      height: 200svh;
+    }
+    :global(html.js) .p3d-sticky {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: center;
+      padding-block: 40px;
+    }
+  }
+</style>
+
+<script>
+  import { ScrollTrigger } from '../../lib/motion/gsap';
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  const hasWebGL = (() => {
+    try {
+      return !!document.createElement('canvas').getContext('webgl2');
+    } catch {
+      return false;
+    }
+  })();
+
+  document.querySelectorAll<HTMLElement>('.p3d').forEach((section) => {
+    if (reduce || saveData || !hasWebGL) return;
+    const canvas = section.querySelector<HTMLCanvasElement>('.p3d-canvas')!;
+    const status = section.querySelector<HTMLElement>('.p3d-status')!;
+    const url = section.dataset.model!;
+
+    const io = new IntersectionObserver(
+      async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now();
+        try {
+          const { createPartViewer } = await import('../../lib/three/part-viewer');
+          const viewer = await createPartViewer(canvas, url);
+          section.classList.add('is-ready');
+          status.textContent = `3D ready in ${Math.round(performance.now() - t0)} ms`;
+          ScrollTrigger.create({
+            trigger: section,
+            start: 'top bottom',
+            end: 'bottom top',
+            onUpdate: (self) => viewer.setProgress(self.progress),
+            onRefresh: (self) => {
+              viewer.resize();
+              viewer.setProgress(self.progress);
+            },
+          });
+          new ResizeObserver(() => viewer.resize()).observe(canvas);
+        } catch (err) {
+          status.textContent = '3D unavailable, showing the fallback.';
+          console.warn(err);
+        }
+      },
+      { rootMargin: '100% 0px' },
+    );
+    io.observe(section);
+  });
+</script>

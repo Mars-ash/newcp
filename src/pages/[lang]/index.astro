@@ -1,0 +1,80 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CoilToDelivery from '../../components/scenes/CoilToDelivery.astro';
+import pressFloor from '../../assets/images/home/press-floor.jpg';
+import { l, langPaths, ui, type Lang } from '../../i18n';
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const t = ui[lang];
+const site = (await getEntry('site', 'site'))!.data;
+const tel = site.phone.replace(/\s+/g, '');
+
+const heroAlt = {
+  id: 'Lantai produksi lini stamping progresif BMI',
+  en: "BMI's progressive stamping line on the production floor",
+};
+---
+
+<BaseLayout lang={lang} title={`${site.name} · ${t.hero.title}`} description={t.hero.lead}>
+  <!-- H1 Hero: static for Phase 0. The photo is the LCP element and is visible on first paint. -->
+  <section class="relative isolate flex min-h-[78svh] items-end overflow-hidden bg-graphite text-paper">
+    <Image
+      src={pressFloor}
+      alt={heroAlt[lang]}
+      widths={[640, 960, 1280, 1920, 2400]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="absolute inset-0 -z-10 h-full w-full object-cover"
+    />
+    <div class="absolute inset-0 -z-10 bg-graphite/80"></div>
+    <div class="mx-auto w-full max-w-7xl px-5 pt-24 pb-16 lg:px-8 lg:pb-24">
+      <p class="font-mono text-[0.8125rem] tracking-[0.1em] text-amber uppercase">{l(site.tagline, lang)}</p>
+      <h1 class="mt-4 max-w-[18ch] text-[clamp(2.25rem,1.4rem+3.6vw,4rem)] leading-[1.06] font-bold tracking-[-0.015em] text-balance">
+        {t.hero.title}
+      </h1>
+      <p class="mt-5 max-w-[46ch] text-lg leading-relaxed text-steel">{t.hero.lead}</p>
+      <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <a
+          href="#kontak"
+          class="inline-flex h-12 items-center rounded bg-brand px-6 font-semibold text-white transition-colors duration-150 hover:bg-brand-dark"
+        >
+          {t.nav.rfq}
+        </a>
+        <a href="#coil-to-delivery" class="inline-flex h-12 items-center font-semibold text-brand-light hover:text-paper hover:underline underline-offset-4">
+          {t.hero.flowLink}<span aria-hidden="true">&nbsp;↓</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <CoilToDelivery lang={lang} nextId="kontak" />
+
+  <!-- Contact strip: target of the RFQ buttons until the Contact page exists (Phase 3). -->
+  <section id="kontak" class="bg-paper" aria-labelledby="kontak-title">
+    <div class="mx-auto grid max-w-7xl gap-10 px-5 py-20 lg:grid-cols-[1fr_2fr] lg:px-8 lg:py-28">
+      <div>
+        <p class="font-mono text-[0.8125rem] tracking-[0.1em] text-brand uppercase">{site.name}</p>
+        <h2 id="kontak-title" class="mt-3 text-4xl font-bold tracking-tight">{t.contact.heading}</h2>
+      </div>
+      <dl class="grid gap-8 sm:grid-cols-2">
+        <div>
+          <dt class="font-mono text-xs tracking-wider text-muted uppercase">{t.contact.phone}</dt>
+          <dd class="mt-2 text-xl font-semibold"><a href={`tel:${tel}`} class="text-brand hover:text-brand-dark tabular">{site.phone}</a></dd>
+        </div>
+        <div>
+          <dt class="font-mono text-xs tracking-wider text-muted uppercase">{t.contact.email}</dt>
+          <dd class="mt-2 text-base font-semibold [overflow-wrap:anywhere] sm:text-xl"><a href={`mailto:${site.email}`} class="text-brand hover:text-brand-dark">{site.email}</a></dd>
+        </div>
+        <div class="sm:col-span-2">
+          <dt class="font-mono text-xs tracking-wider text-muted uppercase">{t.contact.address}</dt>
+          <dd class="mt-2 text-lg leading-relaxed whitespace-pre-line">{site.address}</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+</BaseLayout>
