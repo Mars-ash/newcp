@@ -87,6 +87,20 @@ const { model, title, caption, fallback } = Astro.props;
     visibility: hidden;
   }
 
+  /* Phones: the stage stays put (CSS sticky) while it turns, like on desktop */
+  @media (max-width: 1023.98px) and (prefers-reduced-motion: no-preference) {
+    :global(html.js) .p3d {
+      height: 170svh;
+    }
+    :global(html.js) .p3d-sticky {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      align-content: center;
+      padding-block: 32px;
+    }
+  }
+
   @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
     :global(html.js) .p3d {
       height: 200svh;
@@ -103,7 +117,7 @@ const { model, title, caption, fallback } = Astro.props;
 </style>
 
 <script>
-  import { ScrollTrigger } from '../../lib/motion/gsap';
+  import { gsap } from '../../lib/motion/gsap';
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -131,16 +145,22 @@ const { model, title, caption, fallback } = Astro.props;
           const viewer = await createPartViewer(canvas, url);
           section.classList.add('is-ready');
           status.textContent = `3D ready in ${Math.round(performance.now() - t0)} ms`;
-          ScrollTrigger.create({
-            trigger: section,
-            start: 'top bottom',
-            end: 'bottom top',
-            onUpdate: (self) => viewer.setProgress(self.progress),
-            onRefresh: (self) => {
-              viewer.resize();
-              viewer.setProgress(self.progress);
-            },
-          });
+          // Scrubbed, not stepped: the rotation eases to the scroll position frame by frame
+          // (one render per frame) and stops when it gets there. Touch scrolling delivers
+          // large, uneven jumps, so it gets a little more smoothing.
+          const turn = { p: 0 };
+          const touch = window.matchMedia('(pointer: coarse)').matches;
+          gsap
+            .timeline({
+              scrollTrigger: {
+                trigger: section,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: touch ? 1 : 0.6,
+                onRefresh: () => viewer.resize(),
+              },
+            })
+            .fromTo(turn, { p: 0 }, { p: 1, ease: 'none', onUpdate: () => viewer.setProgress(turn.p) });
           new ResizeObserver(() => viewer.resize()).observe(canvas);
         } catch (err) {
           status.textContent = '3D unavailable, showing the fallback.';

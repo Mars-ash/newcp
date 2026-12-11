@@ -144,6 +144,7 @@ const rings = [56, 50, 44, 38, 32];
 
   .c2d-track {
     position: relative;
+    max-width: 46rem; /* keeps photos a sensible size on large touch screens */
   }
   .c2d-steps {
     list-style: none;
@@ -267,13 +268,8 @@ const rings = [56, 50, 44, 38, 32];
     display: none;
   }
 
-  /* ---------- Desktop static: one horizontal row ---------- */
+  /* ---------- Wide screens: two-column heading ---------- */
   @media (min-width: 1024px) {
-    .c2d {
-      --rail-y: 11px; /* centre of the horizontal rail */
-      --lead-w: 150px;
-      --gap: 28px;
-    }
     .c2d-frame {
       padding: 96px 32px;
     }
@@ -283,9 +279,22 @@ const rings = [56, 50, 44, 38, 32];
       gap: 48px;
       margin-bottom: 48px;
     }
+  }
+
+  /* ---------- Wide screens with a mouse or trackpad: one horizontal row ----------
+     Touch screens keep the vertical stepper at any width (tablets, phones in
+     landscape, DevTools device mode): a sideways track suits wheel and trackpad,
+     while a vertical line follows a vertical swipe. */
+  @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    .c2d {
+      --rail-y: 11px; /* centre of the horizontal rail */
+      --lead-w: 150px;
+      --gap: 28px;
+    }
     .c2d-track {
       display: flex;
       align-items: flex-start;
+      max-width: none;
     }
     .c2d-lead {
       flex: 0 0 var(--lead-w);
@@ -340,7 +349,7 @@ const rings = [56, 50, 44, 38, 32];
   }
 
   /* ---------- Desktop with motion: pinned full-height frame, wide horizontal track ---------- */
-  @media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  @media (min-width: 1024px) and (min-height: 640px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     :global(html.js) .c2d {
       --gap: 56px;
       /* the card shrinks on short screens so the whole frame fits in one viewport */
@@ -473,7 +482,8 @@ const rings = [56, 50, 44, 38, 32];
           tl.fromTo(shades[i], { opacity: 0.68 }, { opacity: 0, duration: 0.08 }, at - 0.02);
         });
         tl.to({}, { duration: 0.1 }, 1); // short hold on the last station before unpinning
-        return;
+        // quickSetter writes outside the matchMedia context, so clear it when the layout switches
+        return () => gsap.set(track, { clearProps: 'transform' });
       }
 
       // Mobile: no pin. The strip's head follows a line at 62% of the viewport height.

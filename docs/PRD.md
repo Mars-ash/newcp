@@ -263,7 +263,7 @@ Required for the RFQ form under UU PDP No. 27/2022.
 
 ### 8.2 Scene catalogue
 
-| ID | Page | Pin length (desktop) | Mobile (< 1024 px) | Reduced motion |
+| ID | Page | Pin length (desktop) | Mobile (< 1024 px) and all touch screens | Reduced motion |
 |---|---|---|---|---|
 | H1 Hero | Home | 100vh | short scrub, no pin | static hero |
 | H2 Numbers | Home | 150vh | scrub without pin | final numbers shown |
@@ -273,6 +273,8 @@ Required for the RFQ form under UU PDP No. 27/2022.
 | H6 3D part | Home | 200vh | poster image, or 3D after a device test (§8.6) | poster image |
 | F1 Press tonnage | Production Lines | 150vh | scrub without pin | static bar chart |
 | F2 Strip to part | Tooling & Engineering | 200vh | scrub without pin | annotated static image |
+
+"Desktop" means at least 1024 px wide **with a mouse or trackpad**. Touch screens (tablets, phones in landscape) get the mobile variant at any width: sideways tracks suit a wheel or trackpad, while a vertical swipe should move things vertically. Decided 2026-12-11 after device testing.
 
 **Scroll-length budget:**
 - Home: 13 viewport heights or less on desktop.
@@ -578,8 +580,8 @@ public/
 | ① `[lang]` routing | ✅ `/id/` and `/en/` prerendered; `/` → `/id/` (301 on Vercel); canonical + hreflang (`id`, `en`, `x-default`) in the layout; sitemap with alternates; language switch keeps the page |
 | ② `t()` through zod | ✅ Bilingual fields in Keystatic (`t()`), read through content collections; a blank EN field fails `astro sync`/build with `InvalidContentEntryDataError`. The process flow must have exactly 5 steps (CMS + zod) |
 | ③ Keystatic Cloud → Vercel rebuild | ⏳ Admin works in local mode (`/keystatic`, both languages side by side, character limits). Cloud needs BMI's GitHub repo, a keystatic.cloud project and the Vercel project; then set `PUBLIC_KEYSTATIC_CLOUD_PROJECT` |
-| ④ H3 scene | ✅ Built (`CoilToDelivery.astro`) with PDF photos. Desktop: pinned 300vh, the track follows the strip's head so the station lighting up is always visible. Mobile: vertical stepper, no pin. Reduced motion / no JS: static, fully drawn. Same scroll position gives the same state from above or below. Home JS 45 KB gzip (budget 90). ⏳ Still to do: measure on a real mid-range Android phone |
-| ⑤ `.glb` load test | ✅ `t_bracket_05.stp` → `public/models/part.glb` (≈6.8k triangles, 39 KB, 15 KB gzip) via `cascadio` + `gltf-transform` (meshopt). Viewer loads three.js (160 KB gzip) only when the section is about 1 viewport away; renders only on scroll changes. Test page `/spike/part-3d/` (noindex, not in the sitemap; remove in Phase 3) |
+| ④ H3 scene | ✅ Built (`CoilToDelivery.astro`) with PDF photos. Desktop: pinned 300vh, the track follows the strip's head so the station lighting up is always visible. Mobile and touch screens of any width: vertical stepper, no pin. Reduced motion / no JS: static, fully drawn. Same scroll position gives the same state from above or below. Home JS 45 KB gzip (budget 90). ⏳ Still to do: measure on a real mid-range Android phone |
+| ⑤ `.glb` load test | ✅ `t_bracket_05.stp` → `public/models/part.glb` (≈6.8k triangles, 39 KB, 15 KB gzip) via `cascadio` + `gltf-transform` (meshopt). Viewer loads three.js (160 KB gzip) only when the section is about 1 viewport away; renders only on scroll changes, eased frame by frame (scrub), with no renders while idle. On phones the stage is sticky, the pixel ratio is capped at 1.5 and the material is MeshStandard (fixes choppy rotation reported on 2026-12-11). Test page `/spike/part-3d/` (noindex, not in the sitemap; remove in Phase 3) |
 
 Not done in Phase 0: the poster render for the 3D fallback (Phase 2), the hero as a scroll scene (H1, Phase 3), and git (no repository yet).
 
