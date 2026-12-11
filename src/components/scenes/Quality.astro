@@ -1,0 +1,412 @@
+---
+/**
+ * H5 "Quality you can measure" (PRD §7.1, §8.2). Three measuring steps (CMM → measuring arm →
+ * inspection line); one photo frame stays on screen (CSS sticky) while the steps scroll past
+ * it, and each step's photo cross-fades in as that step arrives. The certificates appear last.
+ * - wide (≥1024 × ≥640): steps on the left, the photo frame sticks on the right.
+ * - narrow or short: the photo frame sticks at the top and the steps scroll up under it.
+ * Reduced motion and no JS: a row of the three photos, the three steps, the certificates.
+ * Only opacity and transforms are scrubbed.
+ */
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import { l, ui, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+  /** id of the element right after the scene, for the skip link */
+  nextId: string;
+}
+
+const { lang, nextId } = Astro.props;
+const home = (await getEntry('homeScenes', 'home-scenes'))?.data;
+if (!home) throw new Error('src/content/singletons/home-scenes.yaml is missing');
+const q = home.quality;
+const num = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<section id="kualitas" class="q" aria-labelledby="q-title">
+  <div class="q-frame">
+    <header class="q-head">
+      <div>
+        <p class="q-eyebrow">{l(q.eyebrow, lang)}</p>
+        <h2 id="q-title" class="q-heading">{l(q.heading, lang)}</h2>
+      </div>
+      <div>
+        <p class="q-intro">{l(q.intro, lang)}</p>
+        <a class="q-skip" href={`#${nextId}`}>{ui[lang].quality.skip}<span aria-hidden="true"> ↓</span></a>
+      </div>
+    </header>
+
+    <div class="q-stage">
+      <div class="q-media">
+        {q.steps.map((step, i) => (
+          <figure class="q-photo">
+            <Image
+              src={step.photo}
+              alt={l(step.alt, lang)}
+              widths={[400, 640, 960, 1280]}
+              sizes="(min-width: 1024px) 45vw, 100vw"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption class="q-cap"><span aria-hidden="true">{num(i)}</span> {l(step.title, lang)}</figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <ol class="q-steps">
+        {q.steps.map((step, i) => (
+          <li class="q-step">
+            <div class="q-step-text">
+              <p class="q-num" aria-hidden="true">{num(i)}</p>
+              <h3 class="q-title">{l(step.title, lang)}</h3>
+              <p class="q-body">{l(step.body, lang)}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    {q.badges.length > 0 && (
+      <ul class="q-badges" aria-label={ui[lang].quality.certificates}>
+        {q.badges.map((badge) => (
+          <li class="q-badge">
+            <span class="q-badge-name">{badge.name}</span>
+            <span class="q-badge-detail">{l(badge.detail, lang)}</span>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</section>
+
+<style>
+  /* ---------- Base: photos in a row, steps under them (reduced motion, no JS) ---------- */
+  .q {
+    background: var(--color-graphite);
+    color: var(--color-paper);
+    border-top: 1px solid rgb(245 243 238 / 0.08);
+  }
+  .q-frame {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 72px 20px 80px;
+  }
+  .q-head {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .q-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-amber);
+  }
+  .q-heading {
+    margin-top: 8px;
+    font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem);
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .q-intro {
+    max-width: 52ch;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-steel);
+  }
+  .q-skip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 4px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-brand-light);
+    text-underline-offset: 4px;
+  }
+  .q-skip:hover {
+    color: var(--color-paper);
+    text-decoration: underline;
+  }
+
+  .q-media {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .q-photo {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--color-graphite-2);
+  }
+  .q-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .q-cap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 24px 10px 8px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: var(--color-paper);
+    background: linear-gradient(to top, rgb(10 15 13 / 0.85), transparent);
+  }
+  .q-cap span {
+    color: var(--color-amber);
+  }
+
+  .q-steps {
+    display: grid;
+    gap: 28px;
+    margin: 32px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .q-num {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-amber);
+  }
+  .q-title {
+    margin-top: 4px;
+    font-size: 1.375rem;
+    line-height: 1.2;
+    font-weight: 600;
+  }
+  .q-body {
+    margin-top: 6px;
+    max-width: 44ch;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--color-steel);
+  }
+
+  .q-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 48px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .q-badge {
+    display: grid;
+    gap: 2px;
+    padding: 14px 18px;
+    border: 1px solid rgb(245 243 238 / 0.22);
+    border-radius: 4px;
+  }
+  .q-badge-name {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .q-badge-detail {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-steel);
+  }
+
+  @media (min-width: 1024px) {
+    .q-frame {
+      padding: 96px 32px;
+    }
+    .q-head {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: end;
+      gap: 48px;
+      margin-bottom: 56px;
+    }
+    .q-photo {
+      aspect-ratio: 4 / 3;
+    }
+    .q-cap {
+      font-size: 0.8125rem;
+      padding: 32px 14px 10px;
+    }
+    .q-steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px;
+    }
+  }
+
+  /* ---------- Motion: one photo frame on screen, the steps scroll past it ----------
+     Keep these media queries in step with LAYOUTS in the script. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .q-photo {
+      position: absolute;
+      inset: 0;
+      aspect-ratio: auto;
+      border-radius: 0;
+    }
+    :global(html.js) .q-photo + .q-photo {
+      opacity: 0;
+    }
+  }
+
+  /* narrow or short: the frame sticks at the top, full-bleed; the steps slide up under it */
+  @media (prefers-reduced-motion: no-preference) and (max-width: 1023.98px),
+    (prefers-reduced-motion: no-preference) and (max-height: 639.98px) {
+    :global(html.js) .q-media {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: block;
+      height: 46svh;
+      margin-inline: -20px;
+      overflow: hidden; /* the incoming photo starts scaled up */
+      background: var(--color-graphite);
+    }
+    :global(html.js) .q-steps {
+      gap: 0;
+      margin-top: 0;
+    }
+    :global(html.js) .q-step {
+      min-height: 54svh;
+      padding-top: 32px;
+    }
+    :global(html.js) .q-step:last-child {
+      min-height: 0;
+      padding-bottom: 8px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (max-height: 639.98px) {
+    :global(html.js) .q-media {
+      margin-inline: 0;
+    }
+    :global(html.js) .q-steps {
+      grid-template-columns: none;
+    }
+  }
+
+  /* wide: steps on the left, the frame sticks on the right, centred on the screen */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 640px) {
+    :global(html.js) .q-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: 64px;
+    }
+    :global(html.js) .q-media {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: start;
+      position: sticky;
+      top: 15svh;
+      display: block;
+      height: 70svh;
+      overflow: hidden;
+      border-radius: 6px;
+    }
+    :global(html.js) .q-steps {
+      grid-column: 1;
+      grid-row: 1;
+      grid-template-columns: none;
+      gap: 0;
+      margin-top: 0;
+    }
+    :global(html.js) .q-step {
+      display: flex;
+      align-items: center;
+      min-height: 70svh;
+    }
+    :global(html.js) .q-title {
+      font-size: clamp(1.75rem, 1rem + 1.4vw, 2.5rem);
+    }
+    :global(html.js) .q-body {
+      margin-top: 12px;
+      font-size: 1.0625rem;
+    }
+  }
+
+  .q[data-live] .q-photo,
+  .q[data-live] .q-step-text,
+  .q[data-live] .q-badges {
+    will-change: opacity, transform;
+  }
+</style>
+
+<script>
+  import { gsap, liveWhenNear, MOTION } from '../../lib/motion/gsap';
+
+  /** Keep in step with the media queries above. */
+  const LAYOUTS = {
+    wide: `(min-width: 1024px) and (min-height: 640px) and ${MOTION}`,
+    narrow: [`(max-width: 1023.98px) and ${MOTION}`, `(max-height: 639.98px) and ${MOTION}`].join(', '),
+  };
+  type Layout = Record<keyof typeof LAYOUTS, boolean>;
+
+  const root = document.getElementById('kualitas');
+
+  if (root) {
+    const photos = Array.from(root.querySelectorAll<HTMLElement>('.q-photo'));
+    const steps = Array.from(root.querySelectorAll<HTMLElement>('.q-step'));
+    const texts = steps.map((step) => step.querySelector<HTMLElement>('.q-step-text')!);
+    const badges = root.querySelector<HTMLElement>('.q-badges');
+
+    gsap.matchMedia().add(LAYOUTS, (ctx) => {
+      const { wide, narrow } = ctx.conditions as Layout;
+      if (!wide && !narrow) return;
+      root.dataset.motion = '';
+      const unlive = liveWhenNear(root);
+      root.querySelectorAll('img').forEach((img) => img.decode().catch(() => {}));
+      const scrub = window.matchMedia('(pointer: coarse)').matches ? 1 : 0.6;
+      // Where on the screen a step "arrives": its middle level with the middle of the photo
+      // on wide screens; its top just below the photo frame on narrow ones.
+      const [from, to] = wide ? ['center 85%', 'center 55%'] : ['top 95%', 'top 70%'];
+
+      steps.forEach((step, i) => {
+        if (i > 0) {
+          gsap.fromTo(photos[i], { opacity: 0, scale: 1.04 }, {
+            opacity: 1,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: { trigger: step, start: from, end: to, scrub },
+          });
+        }
+        gsap.fromTo(texts[i], { opacity: 0.3, y: 24 }, {
+          opacity: 1,
+          y: 0,
+          ease: 'none',
+          scrollTrigger: { trigger: step, start: from, end: to, scrub },
+        });
+        // wide: a step fades back as it leaves, so the one beside the photo stands out
+        if (wide && i < steps.length - 1) {
+          gsap.to(texts[i], {
+            opacity: 0.3,
+            ease: 'none',
+            immediateRender: false,
+            scrollTrigger: { trigger: step, start: 'center 40%', end: 'center 15%', scrub },
+          });
+        }
+      });
+      if (badges) {
+        gsap.fromTo(badges, { opacity: 0, y: 24 }, {
+          opacity: 1,
+          y: 0,
+          ease: 'none',
+          scrollTrigger: { trigger: badges, start: 'top 95%', end: 'top 75%', scrub },
+        });
+      }
+      return () => {
+        unlive();
+        delete root.dataset.motion;
+      };
+    });
+  }
+</script>

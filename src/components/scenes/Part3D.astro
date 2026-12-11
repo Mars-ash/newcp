@@ -1,29 +1,44 @@
 ---
 /**
- * H6 3D part (PRD §8.6), Phase 0 spike version.
- * The canvas sticks while the section scrolls; scroll progress drives the rotation.
- * three.js and the model load only when the section is about one viewport away.
- * Reduced motion, no WebGL or Save-Data: the fallback stays (a poster render comes in Phase 2).
+ * H6 3D part (PRD §7.1, §8.6). The stage sticks (CSS sticky) while the section scrolls past and
+ * scroll progress turns the part. The poster render shows first; three.js and the model load
+ * only when the section is about one viewport away, and the canvas replaces the poster once the
+ * first frame is drawn.
+ * Reduced motion, Save-Data, no WebGL or a load error: the poster stays, the section does not stick.
  */
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import { l, type Lang } from '../../i18n';
+
 interface Props {
+  lang: Lang;
   model: string;
-  title: string;
-  caption: string;
-  fallback: string;
 }
-const { model, title, caption, fallback } = Astro.props;
+
+const { lang, model } = Astro.props;
+const home = (await getEntry('homeScenes', 'home-scenes'))?.data;
+if (!home) throw new Error('src/content/singletons/home-scenes.yaml is missing');
+const part = home.part;
 ---
 
-<section class="p3d" data-model={model} aria-label={title}>
+<section id="part-3d" class="p3d" data-model={model} aria-labelledby="p3d-title">
   <div class="p3d-sticky">
     <div class="p3d-text">
-      <h2 class="p3d-title">{title}</h2>
-      <p class="p3d-caption">{caption}</p>
-      <p class="p3d-status" aria-live="polite"></p>
+      <p class="p3d-eyebrow">{l(part.eyebrow, lang)}</p>
+      <h2 id="p3d-title" class="p3d-title">{l(part.heading, lang)}</h2>
+      <p class="p3d-body">{l(part.body, lang)}</p>
     </div>
     <div class="p3d-stage">
+      <Image
+        class="p3d-poster"
+        src={part.poster}
+        alt={l(part.alt, lang)}
+        widths={[480, 800, 1200, 1460]}
+        sizes="(min-width: 1024px) 50vw, 100vw"
+        loading="lazy"
+        decoding="async"
+      />
       <canvas class="p3d-canvas" aria-hidden="true"></canvas>
-      <p class="p3d-fallback">{fallback}</p>
     </div>
   </div>
 </section>
@@ -33,6 +48,7 @@ const { model, title, caption, fallback } = Astro.props;
     position: relative;
     background: var(--color-graphite);
     color: var(--color-paper);
+    border-top: 1px solid rgb(245 243 238 / 0.08);
   }
   .p3d-sticky {
     display: grid;
@@ -41,83 +57,78 @@ const { model, title, caption, fallback } = Astro.props;
     margin-inline: auto;
     padding: 72px 20px;
   }
-  .p3d-title {
-    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
-    font-weight: 700;
-    line-height: 1.1;
-  }
-  .p3d-caption {
-    margin-top: 12px;
-    max-width: 44ch;
-    color: var(--color-steel);
-    line-height: 1.55;
-  }
-  .p3d-status {
-    margin-top: 12px;
+  .p3d-eyebrow {
     font-family: var(--font-mono);
     font-size: 0.8125rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     color: var(--color-amber);
+  }
+  .p3d-title {
+    margin-top: 8px;
+    font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem);
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .p3d-body {
+    margin-top: 16px;
+    max-width: 44ch;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-steel);
   }
   .p3d-stage {
     position: relative;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 4 / 3; /* the poster was rendered at 4:3 */
     border-radius: 6px;
     background: var(--color-graphite-2);
   }
+  .p3d-poster,
   .p3d-canvas {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    opacity: 0;
   }
-  .p3d-fallback {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    padding: 24px;
-    text-align: center;
-    color: var(--color-steel);
+  .p3d-poster {
+    object-fit: contain;
+  }
+  .p3d-canvas {
+    visibility: hidden;
   }
   .p3d.is-ready .p3d-canvas {
-    opacity: 1;
+    visibility: visible;
   }
-  .p3d.is-ready .p3d-fallback {
+  .p3d.is-ready .p3d-poster {
     visibility: hidden;
   }
 
-  /* Phones: the stage stays put (CSS sticky) while it turns, like on desktop */
-  @media (max-width: 1023.98px) and (prefers-reduced-motion: no-preference) {
-    :global(html.js) .p3d {
-      height: 170svh;
-    }
-    :global(html.js) .p3d-sticky {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      align-content: center;
-      padding-block: 32px;
+  @media (min-width: 1024px) {
+    .p3d-sticky {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: center;
+      gap: 48px;
+      padding: 96px 32px;
     }
   }
 
-  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-    :global(html.js) .p3d {
-      height: 200svh;
-    }
-    :global(html.js) .p3d-sticky {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-      align-items: center;
-      padding-block: 40px;
-    }
+  /* Stick while the part turns (only when the 3D view can run: set by the script). */
+  .p3d[data-turn] {
+    height: 170svh;
+  }
+  .p3d[data-turn] .p3d-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    align-content: center;
+    padding-block: 32px;
   }
 </style>
 
 <script>
-  import { gsap } from '../../lib/motion/gsap';
+  import { gsap, ScrollTrigger } from '../../lib/motion/gsap';
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -129,22 +140,20 @@ const { model, title, caption, fallback } = Astro.props;
     }
   })();
 
-  document.querySelectorAll<HTMLElement>('.p3d').forEach((section) => {
-    if (reduce || saveData || !hasWebGL) return;
+  const section = document.querySelector<HTMLElement>('.p3d');
+
+  if (section && !reduce && !saveData && hasWebGL) {
     const canvas = section.querySelector<HTMLCanvasElement>('.p3d-canvas')!;
-    const status = section.querySelector<HTMLElement>('.p3d-status')!;
-    const url = section.dataset.model!;
+    // The section sticks from the start, so the page does not change length when the 3D arrives.
+    section.dataset.turn = '';
 
     const io = new IntersectionObserver(
       async ([entry]) => {
         if (!entry.isIntersecting) return;
         io.disconnect();
-        const t0 = performance.now();
         try {
           const { createPartViewer } = await import('../../lib/three/part-viewer');
-          const viewer = await createPartViewer(canvas, url);
-          section.classList.add('is-ready');
-          status.textContent = `3D ready in ${Math.round(performance.now() - t0)} ms`;
+          const viewer = await createPartViewer(canvas, section.dataset.model!);
           // Scrubbed, not stepped: the rotation eases to the scroll position frame by frame
           // (one render per frame) and stops when it gets there. Touch scrolling delivers
           // large, uneven jumps, so it gets a little more smoothing.
@@ -162,13 +171,16 @@ const { model, title, caption, fallback } = Astro.props;
             })
             .fromTo(turn, { p: 0 }, { p: 1, ease: 'none', onUpdate: () => viewer.setProgress(turn.p) });
           new ResizeObserver(() => viewer.resize()).observe(canvas);
+          section.classList.add('is-ready');
         } catch (err) {
-          status.textContent = '3D unavailable, showing the fallback.';
-          console.warn(err);
+          // the poster stays; stop holding the section for a part that will not turn
+          delete section.dataset.turn;
+          ScrollTrigger.refresh();
+          console.warn('3D part unavailable, showing the poster.', err);
         }
       },
       { rootMargin: '100% 0px' },
     );
     io.observe(section);
-  });
+  }
 </script>

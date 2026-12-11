@@ -21,6 +21,7 @@ const site = defineCollection({
     phone: z.string().regex(/^\+[0-9 ]{8,20}$/),
     email: z.email(),
     address: z.string().min(1),
+    hours: localized,
   }),
 });
 
@@ -44,11 +45,12 @@ const processFlow = defineCollection({
     }),
 });
 
-/** H2 numbers and H4 capabilities (PRD §10.3 homeScenes). Slot counts are fixed so the scenes keep their layout. */
+/** Home scenes H1, H2, H4–H8 (PRD §10.3 homeScenes). Slot counts are fixed so the scenes keep their layout. */
 const homeScenes = defineCollection({
   loader: glob({ base: singletonsBase, pattern: 'home-scenes.yaml' }),
   schema: ({ image }) =>
     z.object({
+      hero: z.object({ title: localized, lead: localized, photo: image(), alt: localized }),
       numbersHeading: localized,
       numbers: z
         .array(
@@ -77,6 +79,22 @@ const homeScenes = defineCollection({
           .min(3, 'The capabilities scene needs 3 to 6 panels')
           .max(6, 'The capabilities scene needs 3 to 6 panels'),
       }),
+      quality: z.object({
+        eyebrow: localized,
+        heading: localized,
+        intro: localized,
+        steps: z
+          .array(z.object({ title: localized, body: localized, photo: image(), alt: localized }))
+          .length(3, 'The quality scene must have exactly 3 steps'),
+        badges: z.array(z.object({ name: z.string().min(1), detail: localized })).max(4),
+      }),
+      part: z.object({ eyebrow: localized, heading: localized, body: localized, poster: image(), alt: localized }),
+      trustedBy: z.object({
+        heading: localized,
+        note: localized,
+        names: z.array(z.string().trim().min(1)).min(2).max(12),
+      }),
+      cta: z.object({ heading: localized, body: localized }),
     }),
 });
 

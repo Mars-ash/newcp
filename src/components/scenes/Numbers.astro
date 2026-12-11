@@ -2,7 +2,7 @@
 /**
  * H2 "Proof in numbers" (PRD §7.1, §8.2). Four figures that count with scroll progress and
  * count back when scrolling up; a green rule above each one fills as it counts.
- * - pin (≥1024 wide, ≥520 tall): the frame sticks for 100vh and the figures count one after
+ * - pin (≥1024 wide, ≥520 tall): the frame sticks for 50vh and the figures count one after
  *   another, starting as the section comes into view.
  * - scrub (narrower or shorter screens): no pin; each figure counts as it rises from the
  *   bottom of the screen to 60% of its height.
@@ -164,9 +164,9 @@ const figures = home.numbers.map((n) => {
     }
   }
 
-  /* pin: the frame is one screen tall and sticks while the page scrolls 100vh past it */
+  /* pin: the frame is one screen tall and sticks while the page scrolls 50vh past it */
   .num[data-pin] {
-    height: 200svh;
+    height: 150svh;
   }
   .num[data-pin] .num-frame {
     position: sticky;
@@ -177,14 +177,13 @@ const figures = home.numbers.map((n) => {
     height: 100svh;
     padding-block: 0;
   }
-  .num[data-pin] .num-fill,
-  .num[data-scrub] .num-fill {
+  .num[data-live] .num-fill {
     will-change: transform;
   }
 </style>
 
 <script>
-  import { gsap, MOTION } from '../../lib/motion/gsap';
+  import { gsap, liveWhenNear, MOTION } from '../../lib/motion/gsap';
 
   /** Keep in step with the data-pin rules above. */
   const LAYOUTS = {
@@ -226,6 +225,7 @@ const figures = home.numbers.map((n) => {
     gsap.matchMedia().add(LAYOUTS, (ctx) => {
       const { pin, scrub } = ctx.conditions as Layout;
       if (!pin && !scrub) return;
+      const unlive = liveWhenNear(root);
       const touch = window.matchMedia('(pointer: coarse)').matches;
 
       if (pin) {
@@ -259,6 +259,7 @@ const figures = home.numbers.map((n) => {
       renderAll();
 
       return () => {
+        unlive();
         counters.forEach((c) => c.reset());
         delete root.dataset.pin;
         delete root.dataset.scrub;

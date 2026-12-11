@@ -270,20 +270,20 @@ const total = String(cap.panels.length).padStart(2, '0');
     .cap {
       --stick: 24px;
       --peek: 12px;
-      --card-h: min(calc(100svh - var(--stick) * 2 - var(--peek) * (var(--n) - 1)), 680px);
+      --card-h: min(calc(100svh - var(--stick) * 2 - var(--peek) * (var(--n) - 1)), 600px);
     }
   }
-  /* the script scales and dims covered cards; each gets its own layer */
-  .cap[data-stack] .cap-card {
+  /* the script scales and dims covered cards; each gets its own layer while the scene is near */
+  .cap[data-stack][data-live] .cap-card {
     will-change: transform;
   }
-  .cap[data-stack] .cap-veil {
+  .cap[data-stack][data-live] .cap-veil {
     will-change: opacity;
   }
 </style>
 
 <script>
-  import { gsap, MOTION } from '../../lib/motion/gsap';
+  import { gsap, liveWhenNear, MOTION } from '../../lib/motion/gsap';
 
   /** Keep in step with the sticky-card media query above. */
   const STACK = `${MOTION} and (min-height: 560px)`;
@@ -300,6 +300,7 @@ const total = String(cap.panels.length).padStart(2, '0');
 
     gsap.matchMedia().add(STACK, () => {
       root.dataset.stack = '';
+      const unlive = liveWhenNear(root);
 
       // Card k (k ≥ 1) covers the cards before it while it rises from the bottom of the screen
       // to its sticking point. Cards are equal height, so their places in the page are fixed
@@ -361,6 +362,7 @@ const total = String(cap.panels.length).padStart(2, '0');
       );
 
       return () => {
+        unlive();
         gsap.set(cards, { clearProps: 'transform' });
         gsap.set(veils, { clearProps: 'opacity' });
         delete root.dataset.stack;

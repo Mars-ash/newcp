@@ -1,0 +1,173 @@
+---
+/**
+ * H7 "Trusted by" (PRD §7.1). Direct customers as text only, in large type, two names per row.
+ * With motion allowed, the rows slide sideways with scroll, alternate rows in opposite
+ * directions (scroll-linked: stop scrolling and they stop; no looping marquee).
+ * Reduced motion and no JS: the names wrap as a static block.
+ */
+import { getEntry } from 'astro:content';
+import { l, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const home = (await getEntry('homeScenes', 'home-scenes'))?.data;
+if (!home) throw new Error('src/content/singletons/home-scenes.yaml is missing');
+const tb = home.trustedBy;
+const rows: string[][] = [];
+tb.names.forEach((name, i) => (i % 2 ? rows[rows.length - 1].push(name) : rows.push([name])));
+// "PT" is set small so the eye lands on the company name
+const split = (name: string) => (/^PT\s/i.test(name) ? ['PT', name.slice(3)] : ['', name]);
+---
+
+<section id="pelanggan" class="tb" aria-labelledby="tb-title">
+  <div class="tb-head">
+    <h2 id="tb-title" class="tb-title">{l(tb.heading, lang)}</h2>
+    <p class="tb-note">{l(tb.note, lang)}</p>
+  </div>
+  <div class="tb-rows" role="list">
+    {rows.map((row) => (
+      <div class="tb-row">
+        {row.map((name) => {
+          const [pt, rest] = split(name);
+          return (
+            <span class="tb-name" role="listitem">
+              {pt && <span class="tb-pt">{pt}</span>}{pt && ' '}{rest}
+            </span>
+          );
+        })}
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .tb {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    overflow: clip;
+    padding: 72px 0 80px;
+  }
+  .tb-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 16px;
+    max-width: 80rem;
+    margin: 0 auto 32px;
+    padding-inline: 20px;
+  }
+  .tb-title {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-brand);
+  }
+  .tb-note {
+    font-size: 0.9375rem;
+    color: var(--color-muted);
+  }
+  .tb-rows {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+  .tb-row {
+    display: contents;
+  }
+  .tb-name {
+    font-size: clamp(1.5rem, 0.9rem + 2.6vw, 3.5rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .tb-pt {
+    font-size: 0.5em;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--color-muted);
+    vertical-align: 0.35em;
+  }
+
+  @media (min-width: 1024px) {
+    .tb {
+      padding: 96px 0 104px;
+    }
+    .tb-head,
+    .tb-rows {
+      padding-inline: 32px;
+    }
+  }
+
+  /* ---------- Motion: one line per row, rows slide with scroll (set by the script) ---------- */
+  .tb[data-slide] .tb-rows {
+    display: grid;
+    gap: 4px;
+  }
+  .tb[data-slide] .tb-row {
+    display: flex;
+    gap: 0.9em;
+    width: max-content;
+    font-size: clamp(1.5rem, 0.9rem + 2.6vw, 3.5rem);
+    white-space: nowrap;
+  }
+  .tb[data-live] .tb-row {
+    will-change: transform;
+  }
+  .tb[data-slide] .tb-name {
+    font-size: 1em;
+  }
+  /* a small square between names in a row */
+  .tb[data-slide] .tb-name + .tb-name::before {
+    content: '';
+    display: inline-block;
+    width: 0.2em;
+    height: 0.2em;
+    margin-right: 0.9em;
+    vertical-align: 0.3em;
+    background: var(--color-brand);
+  }
+</style>
+
+<script>
+  import { gsap, liveWhenNear, MOTION } from '../../lib/motion/gsap';
+
+  const root = document.getElementById('pelanggan');
+
+  if (root) {
+    const rowsBox = root.querySelector<HTMLElement>('.tb-rows')!;
+    const rows = Array.from(root.querySelectorAll<HTMLElement>('.tb-row'));
+
+    gsap.matchMedia().add(MOTION, () => {
+      root.dataset.slide = '';
+      const unlive = liveWhenNear(root);
+      // Each row travels its overflow (at least 12% of the screen), so every name passes
+      // through view; even rows go left, odd rows go right.
+      const travel = (row: HTMLElement) => {
+        const cs = getComputedStyle(rowsBox);
+        const inner = rowsBox.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        return Math.max(row.scrollWidth - inner, window.innerWidth * 0.12);
+      };
+      const scrub = window.matchMedia('(pointer: coarse)').matches ? 1 : 0.6;
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: { trigger: root, start: 'top bottom', end: 'bottom top', scrub, invalidateOnRefresh: true },
+      });
+      rows.forEach((row, i) => {
+        if (i % 2) tl.fromTo(row, { x: () => -travel(row) }, { x: 0 }, 0);
+        else tl.fromTo(row, { x: 0 }, { x: () => -travel(row) }, 0);
+      });
+      return () => {
+        unlive();
+        delete root.dataset.slide;
+      };
+    });
+  }
+</script>

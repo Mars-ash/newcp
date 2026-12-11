@@ -17,6 +17,16 @@ function t(label: string, opts: { max?: number; multiline?: boolean } = {}) {
   );
 }
 
+/** Required image in src/assets/images/<folder>, read through Astro's image() helper. */
+function imageField(label: string, folder: string) {
+  return fields.image({
+    label,
+    directory: `src/assets/images/${folder}`,
+    publicPath: `@assets/images/${folder}/`,
+    validation: { isRequired: true },
+  });
+}
+
 /*
  * Storage: Keystatic Cloud once PUBLIC_KEYSTATIC_CLOUD_PROJECT ("team/project") is set
  * (Vercel env + .env); local files otherwise, for development.
@@ -49,14 +59,24 @@ export default config({
         }),
         email: fields.text({ label: 'Email untuk RFQ', validation: { isRequired: true } }),
         address: fields.text({ label: 'Alamat', multiline: true, validation: { isRequired: true } }),
+        hours: t('Jam kerja', { max: 60 }),
       },
     }),
 
     homeScenes: singleton({
-      label: 'Beranda: angka & kapabilitas',
+      label: 'Beranda (semua bagian kecuali alur produksi)',
       path: 'src/content/singletons/home-scenes',
       format: { data: 'yaml' },
       schema: {
+        hero: fields.object(
+          {
+            title: t('Judul utama', { max: 90 }),
+            lead: t('Kalimat pendukung', { multiline: true, max: 110 }),
+            photo: imageField('Foto latar (lebar minimal 2000 px)', 'home'),
+            alt: t('Deskripsi foto untuk pembaca layar', { max: 120 }),
+          },
+          { label: 'Hero (bagian paling atas)' },
+        ),
         numbersHeading: t('Judul bagian angka', { max: 32 }),
         numbers: fields.array(
           fields.object({
@@ -105,6 +125,70 @@ export default config({
             ),
           },
           { label: 'Kapabilitas (adegan kartu bertumpuk)' },
+        ),
+        quality: fields.object(
+          {
+            eyebrow: t('Label kecil', { max: 32 }),
+            heading: t('Judul', { max: 48 }),
+            intro: t('Pengantar', { multiline: true, max: 160 }),
+            steps: fields.array(
+              fields.object({
+                title: t('Nama alat / tahap', { max: 28 }),
+                body: t('Keterangan', { multiline: true, max: 120 }),
+                photo: imageField('Foto (lebar minimal 1200 px disarankan)', 'quality'),
+                alt: t('Deskripsi foto untuk pembaca layar', { max: 120 }),
+              }),
+              {
+                label: 'Tahap pemeriksaan (harus tepat 3)',
+                itemLabel: (props) => props.fields.title.fields.id.value || 'Tahap',
+                validation: { length: { min: 3, max: 3 } },
+              },
+            ),
+            badges: fields.array(
+              fields.object({
+                name: fields.text({ label: 'Nama sertifikat, mis. ISO 9001:2015', validation: { isRequired: true, length: { max: 24 } } }),
+                detail: t('Keterangan singkat', { max: 40 }),
+              }),
+              {
+                label: 'Sertifikat (maks. 4)',
+                itemLabel: (props) => props.fields.name.value || 'Sertifikat',
+                validation: { length: { max: 4 } },
+              },
+            ),
+          },
+          { label: 'Kualitas (foto berganti)' },
+        ),
+        part: fields.object(
+          {
+            eyebrow: t('Label kecil', { max: 32 }),
+            heading: t('Judul', { max: 48 }),
+            body: t('Keterangan', { multiline: true, max: 140 }),
+            poster: imageField('Gambar part (tampil sebelum 3D siap, atau tanpa 3D)', 'part'),
+            alt: t('Deskripsi gambar untuk pembaca layar', { max: 120 }),
+          },
+          { label: 'Part 3D' },
+        ),
+        trustedBy: fields.object(
+          {
+            heading: t('Judul', { max: 32 }),
+            note: t('Keterangan kecil', { max: 48 }),
+            names: fields.array(
+              fields.text({ label: 'Nama pelanggan', validation: { isRequired: true, length: { max: 48 } } }),
+              {
+                label: 'Pelanggan (2–12, teks saja)',
+                itemLabel: (props) => props.value || 'Pelanggan',
+                validation: { length: { min: 2, max: 12 } },
+              },
+            ),
+          },
+          { label: 'Pelanggan' },
+        ),
+        cta: fields.object(
+          {
+            heading: t('Judul ajakan', { max: 48 }),
+            body: t('Kalimat ajakan', { multiline: true, max: 120 }),
+          },
+          { label: 'Ajakan penawaran (di atas kontak)' },
         ),
       },
     }),

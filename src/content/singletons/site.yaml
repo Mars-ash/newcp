@@ -7,3 +7,7 @@ email: robs_sst@bintangmatrixindonesia.com
 address: |-
   Jl. Madrasah No. 96, RT 003/RW 003, Kel. Ciketing Udik,
   Kec. Bantar Gebang, Kota Bekasi 17153
+
+hours:
+  id: Senin–Jumat 08.00–16.00, Sabtu 08.00–13.00
+  en: Mon–Fri 08:00–16:00, Sat 08:00–13:00

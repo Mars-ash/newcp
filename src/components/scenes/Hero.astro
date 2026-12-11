@@ -1,0 +1,229 @@
+---
+/**
+ * H1 Hero (PRD §7.1, §8.2). The press-floor photo starts inset, with a paper margin around it,
+ * and opens to full-bleed as the page scrolls.
+ * - pin (≥1024 wide, ≥520 tall): the frame sticks for 60vh while the photo opens.
+ * - scrub (narrower or shorter screens): no pin; the photo opens while the hero scrolls away.
+ * Only transforms: the photo window scales up from INSET and the photo inside scales down by
+ * the same factor, so the picture keeps its size while its window grows.
+ * The inset state is plain CSS (html.js + motion allowed), so the first paint already shows it
+ * and the script picks up from the same values. The photo is the LCP element: it is never faded.
+ * Reduced motion and no JS: the static full-bleed hero.
+ */
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import { l, ui, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const home = (await getEntry('homeScenes', 'home-scenes'))?.data;
+const site = (await getEntry('site', 'site'))?.data;
+if (!home || !site) throw new Error('src/content/singletons/home-scenes.yaml or site.yaml is missing');
+const hero = home.hero;
+const t = ui[lang];
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-frame">
+    <div class="hero-window">
+      <div class="hero-photo">
+        <Image
+          src={hero.photo}
+          alt={l(hero.alt, lang)}
+          widths={[640, 960, 1280, 1920, 2400]}
+          sizes="100vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+      <span class="hero-shade" aria-hidden="true"></span>
+    </div>
+
+    <div class="hero-content">
+      <p class="hero-tagline">{l(site.tagline, lang)}</p>
+      <h1 id="hero-title" class="hero-title">{l(hero.title, lang)}</h1>
+      <p class="hero-lead">{l(hero.lead, lang)}</p>
+      <div class="hero-actions">
+        <a href="#kontak" class="hero-rfq">{t.nav.rfq}</a>
+        <a href="#coil-to-delivery" class="hero-flow">{t.hero.flowLink}<span aria-hidden="true">&nbsp;↓</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    --inset: 0.94; /* phones: the window starts at 94% of the frame. Keep in step with the script. */
+    background: var(--color-paper);
+    color: var(--color-paper);
+  }
+  .hero-frame {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-height: 82svh;
+  }
+  .hero-window {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: var(--color-graphite);
+  }
+  .hero-photo,
+  .hero-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hero-photo img {
+    object-fit: cover;
+  }
+  .hero-shade {
+    position: absolute;
+    inset: 0;
+    background: rgb(10 15 13 / 0.8);
+  }
+
+  .hero-content {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 96px 28px 64px;
+  }
+  .hero-tagline {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-amber);
+  }
+  .hero-title {
+    margin-top: 16px;
+    max-width: 18ch;
+    font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
+    line-height: 1.06;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .hero-lead {
+    margin-top: 20px;
+    max-width: 46ch;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--color-steel);
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    margin-top: 32px;
+  }
+  .hero-rfq {
+    display: inline-flex;
+    align-items: center;
+    height: 48px;
+    padding-inline: 24px;
+    border-radius: 4px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--color-brand);
+    transition: background-color 150ms;
+  }
+  .hero-rfq:hover {
+    background: var(--color-brand-dark);
+  }
+  .hero-flow {
+    display: inline-flex;
+    align-items: center;
+    height: 48px;
+    font-weight: 600;
+    color: var(--color-brand-light);
+    text-underline-offset: 4px;
+  }
+  .hero-flow:hover {
+    color: var(--color-paper);
+    text-decoration: underline;
+  }
+
+  @media (min-width: 1024px) {
+    .hero {
+      --inset: 0.9;
+    }
+    .hero-content {
+      padding: 120px 32px 96px;
+    }
+  }
+
+  /* ---------- Motion: the inset first state, painted before any script runs ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .hero-window {
+      transform: scale(var(--inset));
+    }
+    :global(html.js) .hero-photo {
+      transform: scale(calc(1 / var(--inset)));
+    }
+  }
+  .hero[data-live] .hero-window,
+  .hero[data-live] .hero-photo {
+    will-change: transform;
+  }
+  /* pin: the frame is one screen tall and sticks while the page scrolls 60vh past it */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 520px) {
+    :global(html.js) .hero {
+      height: 160svh;
+    }
+    :global(html.js) .hero-frame {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, liveWhenNear, MOTION } from '../../lib/motion/gsap';
+
+  /** Keep in step with the media queries above, and INSET with --inset. */
+  const LAYOUTS = {
+    pin: `(min-width: 1024px) and (min-height: 520px) and ${MOTION}`,
+    scrub: [`(max-width: 1023.98px) and ${MOTION}`, `(max-height: 519.98px) and ${MOTION}`].join(', '),
+  };
+  type Layout = Record<keyof typeof LAYOUTS, boolean>;
+
+  const root = document.querySelector<HTMLElement>('.hero');
+
+  if (root) {
+    const win = root.querySelector<HTMLElement>('.hero-window')!;
+    const photo = root.querySelector<HTMLElement>('.hero-photo')!;
+
+    gsap.matchMedia().add(LAYOUTS, (ctx) => {
+      const { pin, scrub } = ctx.conditions as Layout;
+      if (!pin && !scrub) return;
+      const unlive = liveWhenNear(root);
+      const inset = parseFloat(getComputedStyle(root).getPropertyValue('--inset')) || 0.9;
+      const touch = window.matchMedia('(pointer: coarse)').matches;
+      gsap
+        .timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: {
+            trigger: root,
+            start: 0, // from the very top of the page: the header sits above the hero
+            end: pin ? 'bottom bottom' : 'bottom 40%',
+            scrub: touch ? 1 : 0.6,
+          },
+        })
+        .fromTo(win, { scale: inset }, { scale: 1 }, 0)
+        .fromTo(photo, { scale: 1 / inset }, { scale: 1 }, 0);
+      // the CSS transforms are the first state; reverting goes back to them
+      return unlive;
+    });
+  }
+</script>

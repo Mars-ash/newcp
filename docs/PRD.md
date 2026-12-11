@@ -265,12 +265,12 @@ Required for the RFQ form under UU PDP No. 27/2022.
 
 | ID | Page | Pin length (desktop) | Mobile (< 1024 px) | Reduced motion |
 |---|---|---|---|---|
-| H1 Hero | Home | 100vh | short scrub, no pin | static hero |
-| H2 Numbers | Home | 100vh (sticky) | scrub without pin | final numbers shown |
+| H1 Hero | Home | 60vh (sticky) | short scrub, no pin | static hero |
+| H2 Numbers | Home | 50vh (sticky) | scrub without pin | final numbers shown |
 | H3 Coil to Delivery | Home | 300vh (horizontal) | horizontal too; the heading scrolls past, then the track is held for 250vh. Screens under 520 px tall (phones in landscape): vertical stepper | static 5-step list |
 | H4 Capabilities stack | Home | sticky cards (CSS), about 3 screens | sticky cards (CSS); under 560 px tall: list | normal stacked list |
-| H5 Quality sequence | Home, Measuring & QC | 200vh | short cross-fades | 3 static images |
-| H6 3D part | Home | 200vh | poster image, or 3D after a device test (§8.6) | poster image |
+| H5 Quality sequence | Home, Measuring & QC | about 210vh: the photo frame sticks beside the steps | the photo frame sticks at the top, the steps scroll under it | 3 static images |
+| H6 3D part | Home | 70vh (sticky) | 3D, 70vh (sticky); poster without WebGL or with Save-Data | poster image |
 | F1 Press tonnage | Production Lines | 150vh | scrub without pin | static bar chart |
 | F2 Strip to part | Tooling & Engineering | 200vh | scrub without pin | annotated static image |
 
@@ -585,7 +585,13 @@ public/
 
 Not done in Phase 0: the poster render for the 3D fallback (Phase 2) and the hero as a scroll scene (H1, Phase 3).
 
-**Home build (started 2026-12-11):** H2 Numbers (`Numbers.astro`) and H4 Capabilities (`Capabilities.astro`) are built, with their content in the `homeScenes` singleton (exactly 4 numbers; 3–6 panels) and photos from the PDF. H4's links to the Facilities pages come with those pages. At 4× CPU slowdown on a phone profile, H4 drops about 1 frame in 100 while scrolling.
+**Home build (2026-12-11):** every Home scene is built: H1 `Hero`, H2 `Numbers`, H3 `CoilToDelivery`, H4 `Capabilities`, H5 `Quality`, H6 `Part3D`, H7 `TrustedBy`, H8 `ContactCta` (CTA band + contact details). Their text and photos are in the `homeScenes` singleton (staff-editable, fixed slot counts), with photos from the PDF. Notes:
+- **GPU layers:** a scene holds its `will-change` layers only while it is within one screen of the viewport (`liveWhenNear` in `src/lib/motion/gsap.ts`): 63 layers on the page before, 22 after.
+- **H6:** the part flips over about its long axis instead of turning about the vertical axis, which showed the bar end-on as a sliver. The poster (`src/assets/images/part/poster.png`) is rendered from the same viewer; the `/spike/part-3d/` test page is removed.
+- **H8:** "Request a quotation" opens an email with the subject filled in until the RFQ form exists (Phase 3). "Download PDF" waits for a company-profile PDF that is fit to publish: the current one names the contact person and shows BKP licences and conveyor work.
+- **H4:** the links to the Facilities pages come with those pages.
+- **Budgets:** Home JS 49 KB gzip (budget 90). Home is about 16.5 screens long on a 1440×900 desktop and 17 on a phone, over the 13-screen target: trim after the device test if it feels long.
+- **Measured** at 4× CPU slowdown on a phone profile: a few frames in 100 run late in most scenes. H3 runs somewhat more late frames than before the other scenes were added (a longer page costs about 1 ms more per frame at that slowdown); the real-phone test decides.
 
 ## 18. Acceptance Criteria
 - [ ] From the homepage alone (ID or EN), a buyer understands BMI's products, process, capacity and quality and can reach the RFQ.

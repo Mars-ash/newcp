@@ -118,3 +118,101 @@ capabilities:
       alt:
         id: Operator di CNC machining centre
         en: Operator at the CNC machining centre
+hero:
+  title:
+    id: Metal stamping dan forming untuk part otomotif, motor dan elektrik.
+    en: Metal stamping and forming for automotive, motorcycle and electrical parts.
+  lead:
+    id: Press 30–360 ton, welding, tapping dan dies buatan sendiri, di Bekasi sejak 2005.
+    en: 30–360 ton presses, welding, tapping and in-house dies, in Bekasi since 2005.
+  photo: '@assets/images/home/press-floor.jpg'
+  alt:
+    id: Lantai produksi lini stamping progresif BMI
+    en: BMI's progressive stamping line on the production floor
+quality:
+  eyebrow:
+    id: Kualitas
+    en: Quality
+  heading:
+    id: Kualitas yang bisa diukur
+    en: Quality you can measure
+  intro:
+    id: Dimensi part diperiksa dengan CMM dan lengan ukur portabel, lalu dicek lagi di inspection line sebelum dikirim.
+    en: Part dimensions are measured on a CMM and a portable measuring arm, then checked again on the inspection line before shipping.
+  steps:
+    - title:
+        id: CMM
+        en: CMM
+      body:
+        id: Mesin ukur koordinat untuk memeriksa dimensi part dan jig terhadap gambar teknik.
+        en: A coordinate measuring machine that checks part and jig dimensions against the drawing.
+      photo: '@assets/images/quality/cmm.jpg'
+      alt:
+        id: Mesin ukur koordinat (CMM) di ruang pengukuran
+        en: Coordinate measuring machine (CMM) in the measuring room
+    - title:
+        id: Lengan ukur Hexagon
+        en: Hexagon measuring arm
+      body:
+        id: Lengan ukur portabel untuk mengukur bentuk tiga dimensi part dan jig.
+        en: A portable measuring arm for checking the three-dimensional form of parts and jigs.
+      photo: '@assets/images/quality/measuring-arm.jpg'
+      alt:
+        id: Lengan ukur portabel Hexagon di samping laptop pengukuran
+        en: Hexagon portable measuring arm next to the measuring laptop
+    - title:
+        id: Inspection line
+        en: Inspection line
+      body:
+        id: Part dicek dengan jig inspeksi, kaliper dan mikrometer sebelum dikemas.
+        en: Parts are checked with inspection jigs, calipers and micrometers before packing.
+      photo: '@assets/images/quality/inspection-line.jpg'
+      alt:
+        id: Operator memeriksa part di meja inspection line
+        en: Operators checking parts at the inspection line
+  badges:
+    - name: ISO 9001:2015
+      detail:
+        id: SAI Global · No. QEC27785
+        en: SAI Global · No. QEC27785
+    - name: SNI 9369:2025
+      detail:
+        id: Sertifikat produk SPPT-SNI
+        en: SPPT-SNI product certificate
+part:
+  eyebrow:
+    id: Contoh part
+    en: Sample part
+  heading:
+    id: Satu part, dari semua sisi
+    en: One part, from every side
+  body:
+    id: Bracket buatan BMI dalam 3D. Scroll untuk memutarnya; berhenti scroll, part ikut berhenti.
+    en: A bracket made by BMI, in 3D. Scroll to turn it; stop scrolling and it stops too.
+  poster: '@assets/images/part/poster.png'
+  alt:
+    id: Render 3D bracket dengan deretan lubang
+    en: 3D render of a bracket with a row of holes
+trustedBy:
+  heading:
+    id: Dipercaya oleh
+    en: Trusted by
+  note:
+    id: Pelanggan langsung BMI
+    en: BMI's direct customers
+  names:
+    - PT Yutaka Manufacturing Indonesia
+    - PT Toyota Boshoku Indonesia
+    - PT Panasonic Manufacturing Indonesia
+    - PT Metindo Erasakti
+    - PT Velasto Indonesia
+    - PT Padma Soode Indonesia
+    - PT Menara Terus Makmur
+    - PT IRC Inoac Indonesia
+cta:
+  heading:
+    id: Punya gambar atau sampel part?
+    en: Have a drawing or a sample part?
+  body:
+    id: Kirim gambar teknik atau sampelnya ke tim kami untuk penawaran harga.
+    en: Send us the drawing or the sample and we will quote for it.

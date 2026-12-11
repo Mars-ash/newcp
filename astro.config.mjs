@@ -25,7 +25,6 @@ export default defineConfig({
     keystatic(),
     sitemap({
       i18n: { defaultLocale: 'id', locales: { id: 'id', en: 'en' } },
-      filter: (page) => !page.includes('/spike/'),
     }),
   ],
 

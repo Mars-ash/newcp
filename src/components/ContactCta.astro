@@ -1,0 +1,173 @@
+---
+/**
+ * H8 CTA band + contact details (PRD §7.1, §7.12). Target of every "Request a quotation"
+ * button until the Contact page and its RFQ form exist (Phase 3); until then the main button
+ * opens an email with the subject filled in.
+ * The "Download PDF" button waits for a company-profile PDF that is fit to publish.
+ */
+import { getEntry } from 'astro:content';
+import { l, ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const home = (await getEntry('homeScenes', 'home-scenes'))?.data;
+const site = (await getEntry('site', 'site'))?.data;
+if (!home || !site) throw new Error('src/content/singletons/home-scenes.yaml or site.yaml is missing');
+const t = ui[lang];
+const tel = site.phone.replace(/\s+/g, '');
+const mailto = `mailto:${site.email}?subject=${encodeURIComponent(t.contact.rfqSubject)}`;
+---
+
+<section id="kontak" class="cta" aria-labelledby="cta-title">
+  <div class="cta-frame">
+    <div class="cta-ask">
+      <p class="cta-eyebrow">{t.contact.heading}</p>
+      <h2 id="cta-title" class="cta-title">{l(home.cta.heading, lang)}</h2>
+      <p class="cta-body">{l(home.cta.body, lang)}</p>
+      <div class="cta-actions">
+        <a class="cta-primary" href={mailto}>{t.contact.rfqEmail}</a>
+        <a class="cta-secondary" href={`tel:${tel}`}>{t.nav.call} <span class="tabular">{site.phone}</span></a>
+      </div>
+    </div>
+
+    <dl class="cta-details">
+      <div>
+        <dt>{t.contact.email}</dt>
+        <dd><a href={`mailto:${site.email}`} class="cta-link">{site.email}</a></dd>
+      </div>
+      <div>
+        <dt>{t.contact.phone}</dt>
+        <dd><a href={`tel:${tel}`} class="cta-link tabular">{site.phone}</a></dd>
+      </div>
+      <div>
+        <dt>{t.contact.hours}</dt>
+        <dd>{l(site.hours, lang)}</dd>
+      </div>
+      <div>
+        <dt>{t.contact.address}</dt>
+        <dd class="cta-address">{site.name}<br />{site.address}</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .cta {
+    background: var(--color-graphite);
+    color: var(--color-paper);
+  }
+  .cta-frame {
+    display: grid;
+    gap: 56px;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 80px 20px 88px;
+  }
+  .cta-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-amber);
+  }
+  .cta-title {
+    margin-top: 12px;
+    max-width: 18ch;
+    font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem);
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .cta-body {
+    margin-top: 16px;
+    max-width: 46ch;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-steel);
+  }
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .cta-primary,
+  .cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    height: 48px;
+    padding-inline: 24px;
+    border-radius: 4px;
+    font-weight: 600;
+    transition: background-color 150ms, border-color 150ms, color 150ms;
+  }
+  .cta-primary {
+    color: #fff;
+    background: var(--color-brand);
+  }
+  .cta-primary:hover {
+    background: var(--color-brand-dark);
+  }
+  .cta-secondary {
+    color: var(--color-paper);
+    border: 1px solid rgb(245 243 238 / 0.35);
+  }
+  .cta-secondary:hover {
+    border-color: var(--color-paper);
+  }
+
+  .cta-details {
+    display: grid;
+    gap: 28px;
+    margin: 0;
+    align-content: start;
+  }
+  .cta-details dt {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-steel);
+  }
+  .cta-details dd {
+    margin: 6px 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  .cta-address {
+    white-space: pre-line;
+  }
+  .cta-link {
+    font-weight: 600;
+    color: var(--color-brand-light);
+    overflow-wrap: anywhere;
+    text-underline-offset: 4px;
+  }
+  .cta-link:hover {
+    color: var(--color-paper);
+    text-decoration: underline;
+  }
+
+  @media (min-width: 640px) {
+    .cta-details {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .cta-frame {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 64px;
+      padding: 112px 32px 120px;
+    }
+    .cta-details {
+      grid-template-columns: none;
+      padding-left: 48px;
+      border-left: 1px solid rgb(245 243 238 / 0.12);
+    }
+  }
+</style>

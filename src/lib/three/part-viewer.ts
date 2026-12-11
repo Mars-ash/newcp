@@ -53,8 +53,13 @@ export async function createPartViewer(canvas: HTMLCanvasElement, url: string): 
   const box = new Box3().setFromObject(gltf.scene);
   const size = box.getSize(new Vector3());
   gltf.scene.position.sub(box.getCenter(new Vector3()));
+  // The part is a flat bar: long along X, thin along Z. `roll` flips it over about its long axis
+  // (front face, then back face); `pivot` tilts it towards the camera and sways it a little.
+  // Turning about the vertical axis instead would show the bar end-on, as a thin sliver.
+  const roll = new Group();
+  roll.add(gltf.scene);
   const pivot = new Group();
-  pivot.add(gltf.scene);
+  pivot.add(roll);
   scene.add(pivot);
 
   const camera = new PerspectiveCamera(28, 1, 0.0005, 10);
@@ -64,7 +69,12 @@ export async function createPartViewer(canvas: HTMLCanvasElement, url: string): 
   let height = 0;
 
   const render = () => {
-    pivot.rotation.set(0.55 - progress * 0.35, -0.6 + progress * Math.PI * 1.5, 0);
+    // progress runs while the section crosses the screen; the flip happens in its middle part,
+    // while the stage is held on screen, eased in and out.
+    const t = Math.min(1, Math.max(0, (progress - 0.3) / 0.4));
+    const flip = t * t * (3 - 2 * t);
+    roll.rotation.x = -0.5 + flip * (Math.PI + 1);
+    pivot.rotation.set(0.3, -0.5 + progress * 0.7, 0.1);
     renderer.render(scene, camera);
   };
 
