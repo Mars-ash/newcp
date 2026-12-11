@@ -1,0 +1,120 @@
+numbersHeading:
+  id: BMI dalam angka
+  en: BMI in numbers
+numbers:
+  - value: 2005
+    prefix: ''
+    unit: ''
+    label:
+      id: Tahun berdiri, di Bekasi
+      en: Founded in Bekasi
+  - value: 120
+    prefix: ±
+    unit: ''
+    label:
+      id: Karyawan
+      en: Employees
+  - value: 1.4
+    prefix: ''
+    unit: ha
+    label:
+      id: Luas lahan pabrik
+      en: Factory site
+  - value: 32
+    prefix: ''
+    unit: ''
+    label:
+      id: Mesin press stamping, 30–360 ton
+      en: Stamping presses, 30–360 tons
+capabilities:
+  eyebrow:
+    id: Kapabilitas
+    en: Capabilities
+  heading:
+    id: Dari press sampai dies, dikerjakan sendiri
+    en: From presses to dies, all in-house
+  intro:
+    id: Part dibentuk, disambung dan diberi ulir di lini sendiri, dengan dies dan jig buatan workshop sendiri.
+    en: Parts are formed, joined and threaded on our own lines, with dies and jigs built in our own workshop.
+  panels:
+    - title:
+        id: Stamping
+        en: Stamping
+      body:
+        id: Lini progressive, tandem dan manual untuk part otomotif, motor, elektrik dan rumah tangga, ukuran kecil sampai menengah.
+        en: Progressive, tandem and manual lines for automotive, motorcycle, electrical and household parts, small to medium size.
+      specs:
+        - id: 32 mesin press
+          en: 32 presses
+        - id: 30–360 ton
+          en: 30–360 tons
+      photo: '@assets/images/capabilities/stamping-press.jpg'
+      alt:
+        id: Operator bekerja di mesin press stamping
+        en: Operator working at a stamping press
+    - title:
+        id: Forming & wire forming
+        en: Forming & wire forming
+      body:
+        id: Mesin forming dan CNC forming membuat clip, clamp dan spring, ditambah lini wire forming untuk part kawat.
+        en: Forming and CNC forming machines make clips, clamps and springs, plus a wire-forming line for wire parts.
+      specs:
+        - id: 12 mesin forming
+          en: 12 forming machines
+        - id: Lini wire forming
+          en: Wire-forming line
+      photo: '@assets/images/capabilities/wire-forming.jpg'
+      alt:
+        id: Mesin CNC wire forming dengan lengan pembentuk melingkar
+        en: CNC wire-forming machine with its ring of forming slides
+    - title:
+        id: Welding
+        en: Welding
+      body:
+        id: Las MIG dan TIG, manual maupun robot, serta spot welding untuk menyambung part menjadi sub-assy.
+        en: MIG and TIG welding, manual and robotic, plus spot welding to join parts into sub-assemblies.
+      specs:
+        - id: 12 mesin las
+          en: 12 welding machines
+        - id: MIG · TIG · spot
+          en: MIG · TIG · spot
+        - id: Robot MIG & TIG
+          en: MIG & TIG robots
+      photo: '@assets/images/capabilities/tig-robot.jpg'
+      alt:
+        id: Robot las TIG dengan jig di meja kerja
+        en: TIG welding robot with a fixture on its table
+    - title:
+        id: Tapping & sub-assy
+        en: Tapping & sub-assembly
+      body:
+        id: Ulir dibuat langsung pada part di mesin tapping, lalu part dirakit menjadi sub-assy.
+        en: Threads are cut straight into the part on tapping machines, then parts are assembled into sub-assemblies.
+      specs:
+        - id: 9 mesin tapping
+          en: 9 tapping machines
+        - id: Part sub-assy
+          en: Sub-assembly parts
+      photo: '@assets/images/capabilities/tapping.jpg'
+      alt:
+        id: Mesin tapping dengan bak berisi part
+        en: Tapping machine with a bin of parts
+    - title:
+        id: Dies, jig & fixture
+        en: Dies, jigs & fixtures
+      body:
+        id: Dirancang bagian engineering dan dibuat di workshop sendiri, untuk produksi BMI maupun pesanan pelanggan.
+        en: Designed by our engineers and built in our own workshop, for BMI's own production and to customer order.
+      specs:
+        - id: CNC machining 2
+          en: CNC machining 2
+        - id: Wire cut 2
+          en: Wire cut 2
+        - id: Milling 5
+          en: Milling 5
+        - id: Grinding 6
+          en: Grinding 6
+      photo: '@assets/images/capabilities/cnc-machining.jpg'
+      alt:
+        id: Operator di CNC machining centre
+        en: Operator at the CNC machining centre

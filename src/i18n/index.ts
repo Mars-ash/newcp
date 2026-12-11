@@ -44,6 +44,7 @@ export const ui = {
       skip: 'Lewati alur produksi',
       step: 'Tahap',
     },
+    capabilities: { skip: 'Lewati kapabilitas' },
     contact: { heading: 'Kontak', phone: 'Telepon', email: 'Email', address: 'Alamat' },
   },
   en: {
@@ -59,6 +60,7 @@ export const ui = {
       skip: 'Skip the production flow',
       step: 'Step',
     },
+    capabilities: { skip: 'Skip the capabilities' },
     contact: { heading: 'Contact', phone: 'Phone', email: 'Email', address: 'Address' },
   },
 } as const satisfies Record<Lang, unknown>;

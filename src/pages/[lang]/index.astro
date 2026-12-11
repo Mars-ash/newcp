@@ -2,7 +2,9 @@
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Capabilities from '../../components/scenes/Capabilities.astro';
 import CoilToDelivery from '../../components/scenes/CoilToDelivery.astro';
+import Numbers from '../../components/scenes/Numbers.astro';
 import pressFloor from '../../assets/images/home/press-floor.jpg';
 import { l, langPaths, ui, type Lang } from '../../i18n';
 
@@ -52,10 +54,14 @@ const heroAlt = {
     </div>
   </section>
 
-  <CoilToDelivery lang={lang} nextId="kontak" />
+  <Numbers lang={lang} />
+
+  <CoilToDelivery lang={lang} nextId="kapabilitas" />
+
+  <Capabilities lang={lang} nextId="kontak" />
 
   <!-- Contact strip: target of the RFQ buttons until the Contact page exists (Phase 3). -->
-  <section id="kontak" class="bg-paper" aria-labelledby="kontak-title">
+  <section id="kontak" class="border-t border-rule bg-paper" aria-labelledby="kontak-title">
     <div class="mx-auto grid max-w-7xl gap-10 px-5 py-20 lg:grid-cols-[1fr_2fr] lg:px-8 lg:py-28">
       <div>
         <p class="font-mono text-[0.8125rem] tracking-[0.1em] text-brand uppercase">{site.name}</p>

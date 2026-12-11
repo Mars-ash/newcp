@@ -44,4 +44,40 @@ const processFlow = defineCollection({
     }),
 });
 
-export const collections = { site, processFlow };
+/** H2 numbers and H4 capabilities (PRD §10.3 homeScenes). Slot counts are fixed so the scenes keep their layout. */
+const homeScenes = defineCollection({
+  loader: glob({ base: singletonsBase, pattern: 'home-scenes.yaml' }),
+  schema: ({ image }) =>
+    z.object({
+      numbersHeading: localized,
+      numbers: z
+        .array(
+          z.object({
+            value: z.number().nonnegative(),
+            prefix: z.string().max(2).default(''),
+            unit: z.string().max(4).default(''),
+            label: localized,
+          }),
+        )
+        .length(4, 'The numbers scene must have exactly 4 numbers'),
+      capabilities: z.object({
+        eyebrow: localized,
+        heading: localized,
+        intro: localized,
+        panels: z
+          .array(
+            z.object({
+              title: localized,
+              body: localized,
+              specs: z.array(localized).min(1).max(4),
+              photo: image(),
+              alt: localized,
+            }),
+          )
+          .min(3, 'The capabilities scene needs 3 to 6 panels')
+          .max(6, 'The capabilities scene needs 3 to 6 panels'),
+      }),
+    }),
+});
+
+export const collections = { site, processFlow, homeScenes };

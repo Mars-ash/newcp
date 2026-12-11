@@ -1,0 +1,268 @@
+---
+/**
+ * H2 "Proof in numbers" (PRD §7.1, §8.2). Four figures that count with scroll progress and
+ * count back when scrolling up; a green rule above each one fills as it counts.
+ * - pin (≥1024 wide, ≥520 tall): the frame sticks for 100vh and the figures count one after
+ *   another, starting as the section comes into view.
+ * - scrub (narrower or shorter screens): no pin; each figure counts as it rises from the
+ *   bottom of the screen to 60% of its height.
+ * Reduced motion and no JS: the final figures, rules full. A year counts back from the current
+ * year (2026 → 2005) instead of up from 0.
+ * Screen readers get the final figure only (.sr-only); the counting copy is aria-hidden.
+ */
+import { getEntry } from 'astro:content';
+import { l, langTag, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const home = (await getEntry('homeScenes', 'home-scenes'))?.data;
+if (!home) throw new Error('src/content/singletons/home-scenes.yaml is missing');
+
+const figures = home.numbers.map((n) => {
+  const decimals = (String(n.value).split('.')[1] ?? '').length;
+  const text = new Intl.NumberFormat(langTag[lang], {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+    useGrouping: false,
+  }).format(n.value);
+  return { ...n, decimals, text };
+});
+---
+
+<section id="angka" class="num" aria-labelledby="num-title">
+  <div class="num-frame">
+    <h2 id="num-title" class="num-title">{l(home.numbersHeading, lang)}</h2>
+    <dl class="num-list">
+      {figures.map((f) => (
+        <div class="num-item">
+          <dt class="num-label">{l(f.label, lang)}</dt>
+          <dd class="num-value">
+            <span class="sr-only">{`${f.prefix}${f.text}${f.unit ? ` ${f.unit}` : ''}`}</span>
+            <span class="num-show" aria-hidden="true">
+              {f.prefix && <span class="num-prefix">{f.prefix}</span>}
+              <span class="num-digits">
+                <span class="num-ghost">{f.text}</span>
+                <span class="num-live" data-value={f.value} data-decimals={f.decimals} data-final={f.text}>{f.text}</span>
+              </span>
+              {f.unit && <span class="num-unit">{f.unit}</span>}
+            </span>
+          </dd>
+          <span class="num-rule" aria-hidden="true"><span class="num-fill"></span></span>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .num {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .num-frame {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 64px 20px 72px;
+  }
+  .num-title {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-brand);
+  }
+  .num-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 44px 16px;
+    margin: 36px 0 0;
+  }
+  .num-item {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  /* reading order is label then figure; the figure is shown first, under its rule */
+  .num-rule {
+    order: -2;
+    position: relative;
+    height: 2px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    background: var(--color-rule);
+  }
+  .num-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--color-brand);
+    transform-origin: 0 50%;
+  }
+  .num-value {
+    order: -1;
+    margin: 0;
+    font-size: clamp(2.75rem, 1rem + 7vw, 4.5rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .num-show {
+    display: inline-flex;
+    align-items: baseline;
+  }
+  .num-prefix {
+    margin-right: 0.04em;
+    font-size: 0.62em;
+    font-weight: 500;
+    color: var(--color-muted);
+  }
+  /* the final figure reserves the width, so the unit does not move while the digits count */
+  .num-digits {
+    display: inline-grid;
+  }
+  .num-digits > span {
+    grid-area: 1 / 1;
+  }
+  .num-ghost {
+    visibility: hidden;
+  }
+  .num-unit {
+    margin-left: 0.18em;
+    font-size: 0.4em;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--color-muted);
+  }
+  .num-label {
+    margin-top: 14px;
+    max-width: 24ch;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 1024px) {
+    .num-frame {
+      padding: 88px 32px 96px;
+    }
+    .num-list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 32px;
+      margin-top: 48px;
+    }
+    .num-value {
+      font-size: clamp(3.5rem, 0.5rem + 7vw, 7rem);
+    }
+    .num-label {
+      max-width: 30ch;
+      font-size: 1rem;
+    }
+  }
+
+  /* pin: the frame is one screen tall and sticks while the page scrolls 100vh past it */
+  .num[data-pin] {
+    height: 200svh;
+  }
+  .num[data-pin] .num-frame {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100svh;
+    padding-block: 0;
+  }
+  .num[data-pin] .num-fill,
+  .num[data-scrub] .num-fill {
+    will-change: transform;
+  }
+</style>
+
+<script>
+  import { gsap, MOTION } from '../../lib/motion/gsap';
+
+  /** Keep in step with the data-pin rules above. */
+  const LAYOUTS = {
+    pin: `(min-width: 1024px) and (min-height: 520px) and ${MOTION}`,
+    scrub: [`(max-width: 1023.98px) and ${MOTION}`, `(max-height: 519.98px) and ${MOTION}`].join(', '),
+  };
+  type Layout = Record<keyof typeof LAYOUTS, boolean>;
+
+  const root = document.getElementById('angka');
+
+  if (root) {
+    const thisYear = new Date().getFullYear();
+    const lang = document.documentElement.lang;
+    const counters = Array.from(root.querySelectorAll<HTMLElement>('.num-item')).map((item) => {
+      const out = item.querySelector<HTMLElement>('.num-live')!;
+      const to = Number(out.dataset.value);
+      const decimals = Number(out.dataset.decimals);
+      const fmt = new Intl.NumberFormat(lang, {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+        useGrouping: false,
+      });
+      // A year counts back from now to the founding year; anything else counts up from 0.
+      const isYear = Number.isInteger(to) && to >= 1900 && to < thisYear;
+      const state = { v: to };
+      let shown = out.dataset.final!;
+      const render = () => {
+        const text = fmt.format(decimals ? state.v : Math.round(state.v));
+        if (text !== shown) out.textContent = shown = text;
+      };
+      const reset = () => {
+        state.v = to;
+        out.textContent = shown = out.dataset.final!;
+      };
+      return { item, fill: item.querySelector<HTMLElement>('.num-fill')!, state, from: isYear ? thisYear : 0, to, render, reset };
+    });
+    const renderAll = () => counters.forEach((c) => c.render());
+
+    gsap.matchMedia().add(LAYOUTS, (ctx) => {
+      const { pin, scrub } = ctx.conditions as Layout;
+      if (!pin && !scrub) return;
+      const touch = window.matchMedia('(pointer: coarse)').matches;
+
+      if (pin) {
+        root.dataset.pin = '';
+        // Counting starts as the figures come up from the bottom of the screen and ends with a
+        // short hold before the frame scrolls away.
+        const tl = gsap.timeline({
+          defaults: { ease: 'none' },
+          onUpdate: renderAll,
+          scrollTrigger: { trigger: root, start: 'top 65%', end: 'bottom bottom', scrub: touch ? 1 : 0.6 },
+        });
+        counters.forEach((c, i) => {
+          const at = i * 0.16;
+          tl.fromTo(c.state, { v: c.from }, { v: c.to, duration: 0.4 }, at);
+          tl.fromTo(c.fill, { scaleX: 0 }, { scaleX: 1, duration: 0.4 }, at);
+        });
+        tl.to({}, { duration: 0.12 }, 0.88);
+      } else {
+        root.dataset.scrub = '';
+        counters.forEach((c) => {
+          gsap
+            .timeline({
+              defaults: { ease: 'none' },
+              onUpdate: c.render,
+              scrollTrigger: { trigger: c.item, start: 'top 95%', end: 'top 60%', scrub: touch ? 1 : 0.5 },
+            })
+            .fromTo(c.state, { v: c.from }, { v: c.to }, 0)
+            .fromTo(c.fill, { scaleX: 0 }, { scaleX: 1 }, 0);
+        });
+      }
+      renderAll();
+
+      return () => {
+        counters.forEach((c) => c.reset());
+        delete root.dataset.pin;
+        delete root.dataset.scrub;
+      };
+    });
+  }
+</script>

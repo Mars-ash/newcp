@@ -1,0 +1,370 @@
+---
+/**
+ * H4 "Capabilities stack" (PRD §7.1, §8.2). One card per capability; with motion allowed on a
+ * screen at least 560px tall, each card sticks (CSS sticky) a little below the one before it,
+ * so the next card slides up over it and the cards form a deck. While a card is being covered
+ * it shrinks a little and dims (GSAP, scrubbed), so the deck reads as depth.
+ * The stacking itself is plain CSS: the browser holds the cards, the script only scales them.
+ * Reduced motion, short screens and no JS: an ordinary list of cards.
+ * Links to each Facilities page come with those pages (Phase 3).
+ */
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import { l, ui, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+  /** id of the element right after the scene, for the skip link */
+  nextId: string;
+}
+
+const { lang, nextId } = Astro.props;
+const home = (await getEntry('homeScenes', 'home-scenes'))?.data;
+if (!home) throw new Error('src/content/singletons/home-scenes.yaml is missing');
+const cap = home.capabilities;
+const total = String(cap.panels.length).padStart(2, '0');
+---
+
+<section id="kapabilitas" class="cap" aria-labelledby="cap-title" style={`--n: ${cap.panels.length}`}>
+  <div class="cap-frame">
+    <header class="cap-head">
+      <div>
+        <p class="cap-eyebrow">{l(cap.eyebrow, lang)}</p>
+        <h2 id="cap-title" class="cap-heading">{l(cap.heading, lang)}</h2>
+      </div>
+      <div>
+        <p class="cap-intro">{l(cap.intro, lang)}</p>
+        <a class="cap-skip" href={`#${nextId}`}>{ui[lang].capabilities.skip}<span aria-hidden="true"> ↓</span></a>
+      </div>
+    </header>
+
+    <ol class="cap-list">
+      {cap.panels.map((panel, i) => (
+        <li class="cap-card" style={`--i: ${i}`}>
+          <figure class="cap-photo">
+            <Image
+              src={panel.photo}
+              alt={l(panel.alt, lang)}
+              widths={[480, 720, 960, 1280]}
+              sizes="(min-width: 1024px) 42rem, 100vw"
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+          <div class="cap-text">
+            <p class="cap-num" aria-hidden="true">{String(i + 1).padStart(2, '0')} / {total}</p>
+            <h3 class="cap-title">{l(panel.title, lang)}</h3>
+            <p class="cap-body">{l(panel.body, lang)}</p>
+            <ul class="cap-specs">
+              {panel.specs.map((spec) => <li>{l(spec, lang)}</li>)}
+            </ul>
+          </div>
+          <span class="cap-veil" aria-hidden="true"></span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  /* ---------- Base: a list of cards (reduced motion, short screens, no JS) ---------- */
+  .cap {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .cap-frame {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 72px 20px 80px;
+  }
+  .cap-head {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .cap-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-brand);
+  }
+  .cap-heading {
+    margin-top: 8px;
+    font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem);
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .cap-intro {
+    max-width: 52ch;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-muted);
+  }
+  .cap-skip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 4px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-brand);
+    text-underline-offset: 4px;
+  }
+  .cap-skip:hover {
+    color: var(--color-brand-dark);
+    text-decoration: underline;
+  }
+
+  .cap-list {
+    display: grid;
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cap-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--color-rule);
+    border-radius: 6px;
+    background: #fff;
+    transform-origin: 50% 0;
+  }
+  .cap-photo {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background: var(--color-rule);
+  }
+  .cap-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cap-text {
+    padding: 20px 20px 24px;
+  }
+  .cap-num {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-brand);
+    font-variant-numeric: tabular-nums;
+  }
+  .cap-title {
+    margin-top: 6px;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .cap-body {
+    margin-top: 8px;
+    max-width: 48ch;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--color-muted);
+  }
+  .cap-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cap-specs li {
+    padding: 5px 10px;
+    border: 1px solid var(--color-rule);
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: var(--color-ink);
+    background: var(--color-paper);
+  }
+  .cap-veil {
+    position: absolute;
+    inset: 0;
+    background: var(--color-ink);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (min-width: 1024px) {
+    .cap-frame {
+      padding: 96px 32px;
+    }
+    .cap-head {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: end;
+      gap: 48px;
+      margin-bottom: 56px;
+    }
+    .cap-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      min-height: 420px;
+    }
+    .cap-photo {
+      aspect-ratio: auto;
+    }
+    .cap-photo img {
+      position: absolute;
+      inset: 0;
+    }
+    .cap-text {
+      align-self: center;
+      padding: 48px clamp(32px, 4vw, 64px);
+    }
+    .cap-title {
+      font-size: clamp(1.75rem, 1rem + 1.4vw, 2.5rem);
+    }
+    .cap-body {
+      margin-top: 12px;
+      font-size: 1.0625rem;
+    }
+    .cap-specs {
+      margin-top: 24px;
+    }
+  }
+
+  /* ---------- Stack: sticky cards (motion allowed, screen tall enough for a whole card) ----------
+     Each card sticks --peek lower than the one before, so the top edge of every covered card
+     stays in sight. A card is never taller than the screen below its sticking point, or its
+     bottom would never be seen. Keep the media query in step with STACK in the script. */
+  @media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+    .cap {
+      --stick: 16px;
+      --peek: 10px;
+      /* capped so a tall tablet does not get a card that is mostly photo */
+      --card-h: min(calc(100svh - var(--stick) * 2 - var(--peek) * (var(--n) - 1)), 720px);
+    }
+    .cap-card {
+      position: sticky;
+      top: calc(var(--stick) + var(--i) * var(--peek));
+      height: var(--card-h);
+      box-shadow: 0 -10px 28px -18px rgb(22 24 26 / 0.35);
+    }
+    .cap-photo {
+      flex: 1 1 auto;
+      min-height: 120px;
+      aspect-ratio: auto;
+    }
+    .cap-photo img {
+      position: absolute;
+      inset: 0;
+    }
+    .cap-text {
+      flex: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 560px) and (min-width: 1024px) {
+    .cap {
+      --stick: 24px;
+      --peek: 12px;
+      --card-h: min(calc(100svh - var(--stick) * 2 - var(--peek) * (var(--n) - 1)), 680px);
+    }
+  }
+  /* the script scales and dims covered cards; each gets its own layer */
+  .cap[data-stack] .cap-card {
+    will-change: transform;
+  }
+  .cap[data-stack] .cap-veil {
+    will-change: opacity;
+  }
+</style>
+
+<script>
+  import { gsap, MOTION } from '../../lib/motion/gsap';
+
+  /** Keep in step with the sticky-card media query above. */
+  const STACK = `${MOTION} and (min-height: 560px)`;
+
+  const root = document.getElementById('kapabilitas');
+
+  if (root) {
+    const list = root.querySelector<HTMLElement>('.cap-list')!;
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('.cap-card'));
+    const veils = cards.map((card) => card.querySelector<HTMLElement>('.cap-veil')!);
+    const n = cards.length;
+    const SHRINK = 0.035; // scale lost per card stacked on top
+    const DIM = 0.09; // veil opacity added per card stacked on top
+
+    gsap.matchMedia().add(STACK, () => {
+      root.dataset.stack = '';
+
+      // Card k (k ≥ 1) covers the cards before it while it rises from the bottom of the screen
+      // to its sticking point. Cards are equal height, so their places in the page are fixed
+      // and known: measured from the list (never from a card, which may be stuck).
+      type Cover = { start: number; end: number };
+      let covers: Cover[] = [];
+      const measure = () => {
+        const top = list.getBoundingClientRect().top + window.scrollY;
+        const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+        const h = cards[0].offsetHeight;
+        covers = cards.map((card, k) => {
+          const flowTop = top + k * (h + gap);
+          return { start: flowTop - window.innerHeight, end: flowTop - parseFloat(getComputedStyle(card).top) };
+        });
+      };
+      measure();
+
+      const setScale = cards.map((card) => gsap.quickSetter(card, 'scale'));
+      const setDim = veils.map((veil) => gsap.quickSetter(veil, 'opacity'));
+      const depths = cards.map(() => -1); // last value written, so cards that did not move are left alone
+      // scroll position → how many cards lie on top of each card (fractions while one rises)
+      const render = (y: number) => {
+        let depth = 0;
+        for (let j = n - 1; j >= 0; j--) {
+          const d = Math.round(depth * 1000) / 1000;
+          if (d !== depths[j]) {
+            depths[j] = d;
+            setScale[j](1 - SHRINK * d);
+            setDim[j](Math.min(DIM * d, 0.3));
+          }
+          if (j > 0) {
+            const c = covers[j];
+            depth += gsap.utils.clamp(0, 1, (y - c.start) / (c.end - c.start));
+          }
+        }
+      };
+
+      // Decode the photos as soon as they load, not when each card slides into view.
+      root.querySelectorAll('img').forEach((img) => img.decode().catch(() => {}));
+
+      // A proxy stands in for the scroll position so the scrub can ease it, like the other scenes.
+      const head = { y: 0 };
+      const touch = window.matchMedia('(pointer: coarse)').matches;
+      gsap.fromTo(
+        head,
+        { y: 0 },
+        {
+          y: 1,
+          ease: 'none',
+          onUpdate: () => render(covers[1].start + head.y * (covers[n - 1].end - covers[1].start)),
+          scrollTrigger: {
+            trigger: list,
+            start: () => covers[1].start,
+            end: () => covers[n - 1].end,
+            scrub: touch ? 1 : 0.6,
+            onRefreshInit: measure,
+          },
+        },
+      );
+
+      return () => {
+        gsap.set(cards, { clearProps: 'transform' });
+        gsap.set(veils, { clearProps: 'opacity' });
+        delete root.dataset.stack;
+      };
+    });
+  }
+</script>
