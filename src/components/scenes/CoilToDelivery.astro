@@ -527,20 +527,21 @@ const rings = [56, 50, 44, 38, 32];
           const cs = getComputedStyle(viewport);
           const inner = viewport.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
           const origin = track.getBoundingClientRect().left; // differences ignore the track's own transform
-          const spans = lines.map((line) => {
-            const r = line.getBoundingClientRect();
-            return [r.left - origin, r.right - origin] as const;
-          });
+          // The path the camera follows: the start of each line, then the end of the last one.
+          // Segment i runs from stops[i] to stops[i + 1], so the path carries straight on over
+          // each node instead of jumping the node's width when a line ends.
+          const boxes = lines.map((line) => line.getBoundingClientRect());
+          const stops = [...boxes.map((r) => r.left - origin), boxes[boxes.length - 1].right - origin];
           const focus = Math.max(0, Math.min(inner * 0.4, inner - firstStep.offsetWidth));
-          return { focus, travel: Math.max(0, track.scrollWidth - inner), spans };
+          return { focus, travel: Math.max(0, track.scrollWidth - inner), stops };
         };
         let m = measure();
         const setX = gsap.quickSetter(track, 'x', 'px');
         const head = { p: 0 };
         const follow = () => {
           const i = Math.min(n - 1, Math.floor(head.p * n));
-          const [a, b] = m.spans[i];
-          const at = a + (b - a) * (head.p * n - i);
+          const a = m.stops[i];
+          const at = a + (m.stops[i + 1] - a) * (head.p * n - i);
           setX(gsap.utils.clamp(-m.travel, 0, m.focus - at));
         };
 
