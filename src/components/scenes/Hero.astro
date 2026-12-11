@@ -9,6 +9,8 @@
  * The inset state is plain CSS (html.js + motion allowed), so the first paint already shows it
  * and the script picks up from the same values. The photo is the LCP element: it is never faded.
  * Reduced motion and no JS: the static full-bleed hero.
+ * The shade is darkest behind the text (at least 72%, PRD §11) and lifts over the machines.
+ * The side padding grows with the inset, so the text never hangs past the window's edge.
  */
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
@@ -43,13 +45,13 @@ const t = ui[lang];
     </div>
 
     <div class="hero-content">
-      <p class="hero-tagline">{l(site.tagline, lang)}</p>
       <h1 id="hero-title" class="hero-title">{l(hero.title, lang)}</h1>
       <p class="hero-lead">{l(hero.lead, lang)}</p>
       <div class="hero-actions">
         <a href="#kontak" class="hero-rfq">{t.nav.rfq}</a>
         <a href="#coil-to-delivery" class="hero-flow">{t.hero.flowLink}<span aria-hidden="true">&nbsp;↓</span></a>
       </div>
+      <p class="hero-tagline">{l(site.tagline, lang)}</p>
     </div>
   </div>
 </section>
@@ -83,28 +85,23 @@ const t = ui[lang];
   }
   .hero-photo img {
     object-fit: cover;
+    object-position: 18% 50%; /* portrait crops keep the Komatsu press and its operator */
   }
+  /* text sits in the lower part on phones: light over the roof, dark from the headline down */
   .hero-shade {
     position: absolute;
     inset: 0;
-    background: rgb(10 15 13 / 0.8);
+    background: linear-gradient(to bottom, rgb(10 15 13 / 0.5) 0%, rgb(10 15 13 / 0.82) 34%, rgb(10 15 13 / 0.88) 100%);
   }
 
   .hero-content {
     width: 100%;
     max-width: 80rem;
     margin-inline: auto;
-    padding: 96px 28px 64px;
-  }
-  .hero-tagline {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-amber);
+    /* at least the inset margin plus a gutter, so the text stays inside the photo window */
+    padding: 96px max(28px, calc((1 - var(--inset)) * 50% + 24px - max(0px, (100% - 80rem) / 2))) 64px;
   }
   .hero-title {
-    margin-top: 16px;
     max-width: 18ch;
     font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
     line-height: 1.06;
@@ -152,13 +149,27 @@ const t = ui[lang];
     color: var(--color-paper);
     text-decoration: underline;
   }
+  .hero-tagline {
+    margin-top: 28px;
+    font-size: 0.9375rem;
+    color: var(--color-steel);
+  }
 
   @media (min-width: 1024px) {
     .hero {
       --inset: 0.9;
     }
+    .hero-photo img {
+      object-position: 50% 50%;
+    }
+    /* text on the left: dark under the text column, lifting over the machines on the right */
+    .hero-shade {
+      background:
+        linear-gradient(to top, rgb(10 15 13 / 0.35), transparent 55%),
+        linear-gradient(to right, rgb(10 15 13 / 0.84) 0%, rgb(10 15 13 / 0.78) min(70%, 56rem), rgb(10 15 13 / 0.3) 100%);
+    }
     .hero-content {
-      padding: 120px 32px 96px;
+      padding: 120px max(32px, calc((1 - var(--inset)) * 50% + 24px - max(0px, (100% - 80rem) / 2))) 96px;
     }
   }
 

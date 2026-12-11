@@ -1,9 +1,10 @@
 ---
 /**
  * H7 "Trusted by" (PRD §7.1). Direct customers as text only, in large type, two names per row.
- * With motion allowed, the rows slide sideways with scroll, alternate rows in opposite
- * directions (scroll-linked: stop scrolling and they stop; no looping marquee).
- * Reduced motion and no JS: the names wrap as a static block.
+ * Wide screens with motion allowed: one line per row, sized so the widest row fits, and each row
+ * drifts sideways inside the room left over, alternate rows in opposite directions
+ * (scroll-linked; no looping marquee). A name is never cut off by the screen edge.
+ * Narrower screens, reduced motion and no JS: the names wrap as a static block.
  */
 import { getEntry } from 'astro:content';
 import { l, type Lang } from '../../i18n';
@@ -115,7 +116,7 @@ const split = (name: string) => (/^PT\s/i.test(name) ? ['PT', name.slice(3)] : [
     display: flex;
     gap: 0.9em;
     width: max-content;
-    font-size: clamp(1.5rem, 0.9rem + 2.6vw, 3.5rem);
+    font-size: var(--tb-size, clamp(1.5rem, 0.9rem + 2.6vw, 3.5rem)); /* --tb-size: set by the script to fit */
     white-space: nowrap;
   }
   .tb[data-live] .tb-row {
@@ -139,33 +140,57 @@ const split = (name: string) => (/^PT\s/i.test(name) ? ['PT', name.slice(3)] : [
 <script>
   import { gsap, liveWhenNear, MOTION } from '../../lib/motion/gsap';
 
+  /** Below this width the names wrap instead (rows of large type would not fit). */
+  const SLIDE = `(min-width: 1024px) and ${MOTION}`;
+  /** The widest row may fill this share of the line; the rest is room to drift. */
+  const FILL = 0.88;
+
   const root = document.getElementById('pelanggan');
 
   if (root) {
     const rowsBox = root.querySelector<HTMLElement>('.tb-rows')!;
     const rows = Array.from(root.querySelectorAll<HTMLElement>('.tb-row'));
+    const inner = () => {
+      const cs = getComputedStyle(rowsBox);
+      return rowsBox.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    };
+    // Shrink the type (never grow it) until the widest row leaves room to drift.
+    const fit = () => {
+      root.style.removeProperty('--tb-size');
+      const widest = Math.max(...rows.map((row) => row.scrollWidth));
+      const room = inner() * FILL;
+      if (widest > room) {
+        const size = parseFloat(getComputedStyle(rows[0]).fontSize) * (room / widest);
+        root.style.setProperty('--tb-size', `${size.toFixed(2)}px`);
+      }
+    };
+    // A row drifts across the room it leaves over, so it is never cut off.
+    const slack = (row: HTMLElement) => Math.max(0, inner() - row.scrollWidth);
 
-    gsap.matchMedia().add(MOTION, () => {
+    gsap.matchMedia().add(SLIDE, () => {
       root.dataset.slide = '';
+      fit();
       const unlive = liveWhenNear(root);
-      // Each row travels its overflow (at least 12% of the screen), so every name passes
-      // through view; even rows go left, odd rows go right.
-      const travel = (row: HTMLElement) => {
-        const cs = getComputedStyle(rowsBox);
-        const inner = rowsBox.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-        return Math.max(row.scrollWidth - inner, window.innerWidth * 0.12);
-      };
       const scrub = window.matchMedia('(pointer: coarse)').matches ? 1 : 0.6;
+      // Even rows start at the left edge and end at the right; odd rows the other way round.
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: { trigger: root, start: 'top bottom', end: 'bottom top', scrub, invalidateOnRefresh: true },
+        scrollTrigger: {
+          trigger: root,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub,
+          invalidateOnRefresh: true,
+          onRefreshInit: fit,
+        },
       });
       rows.forEach((row, i) => {
-        if (i % 2) tl.fromTo(row, { x: () => -travel(row) }, { x: 0 }, 0);
-        else tl.fromTo(row, { x: 0 }, { x: () => -travel(row) }, 0);
+        if (i % 2) tl.fromTo(row, { x: () => slack(row) }, { x: 0 }, 0);
+        else tl.fromTo(row, { x: 0 }, { x: () => slack(row) }, 0);
       });
       return () => {
         unlive();
+        root.style.removeProperty('--tb-size');
         delete root.dataset.slide;
       };
     });

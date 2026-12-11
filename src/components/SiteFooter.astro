@@ -1,0 +1,162 @@
+---
+/**
+ * Site footer (PRD §6.3): company, address with a map link, phone, email, hours, certificates, ©.
+ * Not yet: quick links and the Privacy Policy (those pages come in Phase 3) and the company
+ * profile PDF (waits for a version fit to publish).
+ */
+import { getEntry } from 'astro:content';
+import { l, ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const site = (await getEntry('site', 'site'))?.data;
+const home = (await getEntry('homeScenes', 'home-scenes'))?.data;
+if (!site || !home) throw new Error('src/content/singletons/site.yaml or home-scenes.yaml is missing');
+const t = ui[lang];
+const tel = site.phone.replace(/\s+/g, '');
+const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${site.name}, ${site.address.replace(/\s*\n\s*/g, ' ')}`)}`;
+const certs = home.quality.badges.map((b) => b.name);
+const year = new Date().getFullYear();
+---
+
+<footer class="ftr">
+  <div class="ftr-frame">
+    <div class="ftr-company">
+      <p class="ftr-name">{site.name}</p>
+      <p class="ftr-tagline">{l(site.tagline, lang)}</p>
+      {certs.length > 0 && (
+        <p class="ftr-certs">
+          <span class="sr-only">{t.footer.certificates}: </span>
+          <a href={`/${lang}/#kualitas`}>{certs.join(' · ')}</a>
+        </p>
+      )}
+    </div>
+
+    <dl class="ftr-details">
+      <div class="ftr-address">
+        <dt>{t.contact.address}</dt>
+        <dd>
+          <span class="ftr-pre">{site.address}</span>
+          <a href={map} class="ftr-link" rel="noopener" target="_blank">{t.contact.map}<span aria-hidden="true"> ↗</span></a>
+        </dd>
+      </div>
+      <div>
+        <dt>{t.contact.phone}</dt>
+        <dd><a href={`tel:${tel}`} class="ftr-link tabular">{site.phone}</a></dd>
+      </div>
+      <div>
+        <dt>{t.contact.email}</dt>
+        <dd><a href={`mailto:${site.email}`} class="ftr-link ftr-email">{site.email}</a></dd>
+      </div>
+      <div>
+        <dt>{t.contact.hours}</dt>
+        <dd>{l(site.hours, lang)}</dd>
+      </div>
+    </dl>
+
+    <p class="ftr-legal">© {year} {site.name}. {t.footer.rights}</p>
+  </div>
+</footer>
+
+<style>
+  .ftr {
+    background: var(--color-graphite-2);
+    color: var(--color-paper);
+    border-top: 1px solid rgb(245 243 238 / 0.08);
+  }
+  .ftr-frame {
+    display: grid;
+    gap: 40px;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 56px 20px calc(40px + env(safe-area-inset-bottom));
+  }
+  .ftr-name {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .ftr-tagline {
+    margin-top: 6px;
+    font-size: 0.9375rem;
+    color: var(--color-steel);
+  }
+  .ftr-certs {
+    margin-top: 20px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .ftr-certs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-paper);
+    text-decoration: underline;
+    text-decoration-color: rgb(245 243 238 / 0.3);
+    text-underline-offset: 5px;
+  }
+  .ftr-certs a:hover {
+    text-decoration-color: var(--color-paper);
+  }
+  .ftr-details {
+    display: grid;
+    gap: 24px;
+    margin: 0;
+  }
+  .ftr-details dt {
+    font-size: 0.8125rem;
+    color: var(--color-steel);
+  }
+  .ftr-details dd {
+    margin: 4px 0 0;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .ftr-pre {
+    display: block;
+    white-space: pre-line;
+  }
+  .ftr-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--color-brand-light);
+    text-underline-offset: 4px;
+  }
+  /* a link that opens its row keeps its 44px target without pushing away from its label */
+  .ftr-details dd > .ftr-link:first-child {
+    margin-block: -8px;
+  }
+  .ftr-email {
+    overflow-wrap: anywhere;
+  }
+  .ftr-link:hover {
+    color: var(--color-paper);
+    text-decoration: underline;
+  }
+  .ftr-legal {
+    padding-top: 24px;
+    border-top: 1px solid rgb(245 243 238 / 0.1);
+    font-size: 0.875rem;
+    color: var(--color-steel);
+  }
+
+  @media (min-width: 640px) {
+    .ftr-details {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .ftr-frame {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: 48px 64px;
+      padding: 72px 32px 48px;
+    }
+    .ftr-legal {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

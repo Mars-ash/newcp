@@ -33,10 +33,7 @@ const rings = [56, 50, 44, 38, 32];
 <section id="coil-to-delivery" class="c2d" aria-labelledby="c2d-title">
   <div class="c2d-frame">
     <header class="c2d-head">
-      <div>
-        <p class="c2d-eyebrow">{l(flow.eyebrow, lang)}</p>
-        <h2 id="c2d-title" class="c2d-title">{l(flow.heading, lang)}</h2>
-      </div>
+      <h2 id="c2d-title" class="c2d-title">{l(flow.heading, lang)}</h2>
       <div class="c2d-aside">
         <p class="c2d-intro">{l(flow.intro, lang)}</p>
         <a class="c2d-skip" href={`#${nextId}`}>{s.skip}<span aria-hidden="true"> ↓</span></a>
@@ -115,15 +112,7 @@ const rings = [56, 50, 44, 38, 32];
     gap: 16px;
     margin-bottom: 40px;
   }
-  .c2d-eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-amber);
-  }
   .c2d-title {
-    margin-top: 8px;
     font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem);
     line-height: 1.08;
     font-weight: 700;
@@ -473,6 +462,15 @@ const rings = [56, 50, 44, 38, 32];
     height: 100svh;
     padding-inline: var(--edge);
     background: var(--color-graphite);
+  }
+  /* compact on a portrait screen: taller photos, so the held stage is not half empty */
+  @media (orientation: portrait) {
+    .c2d[data-pin='compact'] {
+      --card-w: min(80vw, 420px, calc((100svh - 290px) * 0.8));
+    }
+    .c2d[data-pin='compact'] .c2d-photo {
+      aspect-ratio: 4 / 5;
+    }
   }
 </style>
 

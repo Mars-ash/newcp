@@ -2,7 +2,9 @@
 /**
  * H5 "Quality you can measure" (PRD §7.1, §8.2). Three measuring steps (CMM → measuring arm →
  * inspection line); one photo frame stays on screen (CSS sticky) while the steps scroll past
- * it, and each step's photo cross-fades in as that step arrives. The certificates appear last.
+ * it, and each step's photo cross-fades in as that step arrives. Its caption swaps at the middle
+ * of the cross-fade (never two captions at once), and the step before it dims, never below
+ * readable. The certificates come last: name, issuer and number, since when, valid until, scope.
  * - wide (≥1024 × ≥640): steps on the left, the photo frame sticks on the right.
  * - narrow or short: the photo frame sticks at the top and the steps scroll up under it.
  * Reduced motion and no JS: a row of the three photos, the three steps, the certificates.
@@ -10,7 +12,7 @@
  */
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
-import { l, ui, type Lang } from '../../i18n';
+import { l, langTag, ui, type Lang } from '../../i18n';
 
 interface Props {
   lang: Lang;
@@ -23,15 +25,14 @@ const home = (await getEntry('homeScenes', 'home-scenes'))?.data;
 if (!home) throw new Error('src/content/singletons/home-scenes.yaml is missing');
 const q = home.quality;
 const num = (i: number) => String(i + 1).padStart(2, '0');
+const t = ui[lang];
+const date = new Intl.DateTimeFormat(langTag[lang], { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 
 <section id="kualitas" class="q" aria-labelledby="q-title">
   <div class="q-frame">
     <header class="q-head">
-      <div>
-        <p class="q-eyebrow">{l(q.eyebrow, lang)}</p>
-        <h2 id="q-title" class="q-heading">{l(q.heading, lang)}</h2>
-      </div>
+      <h2 id="q-title" class="q-heading">{l(q.heading, lang)}</h2>
       <div>
         <p class="q-intro">{l(q.intro, lang)}</p>
         <a class="q-skip" href={`#${nextId}`}>{ui[lang].quality.skip}<span aria-hidden="true"> ↓</span></a>
@@ -69,11 +70,28 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     </div>
 
     {q.badges.length > 0 && (
-      <ul class="q-badges" aria-label={ui[lang].quality.certificates}>
+      <ul class="q-badges" aria-label={t.quality.certificates}>
         {q.badges.map((badge) => (
           <li class="q-badge">
-            <span class="q-badge-name">{badge.name}</span>
-            <span class="q-badge-detail">{l(badge.detail, lang)}</span>
+            <p class="q-badge-name">{badge.name}</p>
+            <p class="q-badge-detail">{l(badge.detail, lang)}</p>
+            {(badge.since || badge.validUntil) && (
+              <dl class="q-badge-facts">
+                {badge.since && (
+                  <div>
+                    <dt>{t.quality.since}</dt>
+                    <dd class="tabular">{badge.since}</dd>
+                  </div>
+                )}
+                {badge.validUntil && (
+                  <div>
+                    <dt>{t.quality.validUntil}</dt>
+                    <dd class="tabular"><time datetime={badge.validUntil.toISOString().slice(0, 10)}>{date.format(badge.validUntil)}</time></dd>
+                  </div>
+                )}
+              </dl>
+            )}
+            {badge.scope?.id && <p class="q-badge-scope">{l(badge.scope as { id: string; en: string }, lang)}</p>}
           </li>
         ))}
       </ul>
@@ -98,15 +116,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     gap: 16px;
     margin-bottom: 40px;
   }
-  .q-eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-amber);
-  }
   .q-heading {
-    margin-top: 8px;
     font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem);
     line-height: 1.08;
     font-weight: 700;
@@ -197,29 +207,50 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     color: var(--color-steel);
   }
 
+  /* certificates: a row of documents, each opened by a rule, at the scale of a step */
   .q-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin: 48px 0 0;
+    display: grid;
+    gap: 40px;
+    margin: 64px 0 0;
     padding: 0;
     list-style: none;
   }
   .q-badge {
-    display: grid;
-    gap: 2px;
-    padding: 14px 18px;
-    border: 1px solid rgb(245 243 238 / 0.22);
-    border-radius: 4px;
+    padding-top: 20px;
+    border-top: 1px solid rgb(245 243 238 / 0.28);
   }
   .q-badge-name {
-    font-size: 1.125rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
+    font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
   .q-badge-detail {
+    margin-top: 8px;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-steel);
+  }
+  .q-badge-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+    margin: 20px 0 0;
+  }
+  .q-badge-facts dt {
+    font-size: 0.8125rem;
+    color: var(--color-steel);
+  }
+  .q-badge-facts dd {
+    margin: 2px 0 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .q-badge-scope {
+    margin-top: 16px;
+    max-width: 56ch;
+    font-size: 0.9375rem;
+    line-height: 1.55;
     color: var(--color-steel);
   }
 
@@ -244,6 +275,11 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 32px;
     }
+    .q-badges {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+      gap: 48px;
+      margin-top: 96px;
+    }
   }
 
   /* ---------- Motion: one photo frame on screen, the steps scroll past it ----------
@@ -257,6 +293,10 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     }
     :global(html.js) .q-photo + .q-photo {
       opacity: 0;
+    }
+    /* captions are swapped by the script, one at a time */
+    :global(html.js) .q-photo + .q-photo .q-cap {
+      visibility: hidden;
     }
   }
 
@@ -278,7 +318,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       margin-top: 0;
     }
     :global(html.js) .q-step {
-      min-height: 54svh;
+      min-height: 44svh; /* a step reads under its photo, then the next one arrives */
       padding-top: 32px;
     }
     :global(html.js) .q-step:last-child {
@@ -323,7 +363,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     :global(html.js) .q-step {
       display: flex;
       align-items: center;
-      min-height: 70svh;
+      min-height: 60svh;
     }
     :global(html.js) .q-title {
       font-size: clamp(1.75rem, 1rem + 1.4vw, 2.5rem);
@@ -355,6 +395,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 
   if (root) {
     const photos = Array.from(root.querySelectorAll<HTMLElement>('.q-photo'));
+    const caps = photos.map((photo) => photo.querySelector<HTMLElement>('.q-cap')!);
     const steps = Array.from(root.querySelectorAll<HTMLElement>('.q-step'));
     const texts = steps.map((step) => step.querySelector<HTMLElement>('.q-step-text')!);
     const badges = root.querySelector<HTMLElement>('.q-badges');
@@ -369,29 +410,32 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       // Where on the screen a step "arrives": its middle level with the middle of the photo
       // on wide screens; its top just below the photo frame on narrow ones.
       const [from, to] = wide ? ['center 85%', 'center 55%'] : ['top 95%', 'top 70%'];
+      // A step that is not beside its photo dims to this, still readable on graphite (≈5:1 or better).
+      const DIM = 0.65;
 
       steps.forEach((step, i) => {
         if (i > 0) {
-          gsap.fromTo(photos[i], { opacity: 0, scale: 1.04 }, {
-            opacity: 1,
-            scale: 1,
-            ease: 'none',
-            scrollTrigger: { trigger: step, start: from, end: to, scrub },
-          });
+          // the photo fades in over the last one; halfway, the captions swap
+          gsap
+            .timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: step, start: from, end: to, scrub } })
+            .fromTo(photos[i], { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 1 }, 0)
+            .set(caps[i], { visibility: 'visible' }, 0.5)
+            .set(caps[i - 1], { visibility: 'hidden' }, 0.5);
         }
-        gsap.fromTo(texts[i], { opacity: 0.3, y: 24 }, {
+        gsap.fromTo(texts[i], { opacity: DIM, y: 24 }, {
           opacity: 1,
           y: 0,
           ease: 'none',
           scrollTrigger: { trigger: step, start: from, end: to, scrub },
         });
-        // wide: a step fades back as it leaves, so the one beside the photo stands out
+        // wide: a step dims while the next step's photo replaces its own, so text and photo
+        // always change together
         if (wide && i < steps.length - 1) {
           gsap.to(texts[i], {
-            opacity: 0.3,
+            opacity: DIM,
             ease: 'none',
             immediateRender: false,
-            scrollTrigger: { trigger: step, start: 'center 40%', end: 'center 15%', scrub },
+            scrollTrigger: { trigger: steps[i + 1], start: from, end: to, scrub },
           });
         }
       });
@@ -405,6 +449,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       }
       return () => {
         unlive();
+        gsap.set(caps, { clearProps: 'visibility' });
         delete root.dataset.motion;
       };
     });

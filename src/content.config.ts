@@ -11,6 +11,12 @@ const localized = z.object({
   en: z.string().trim().min(1, 'English text is missing'),
 });
 
+/** A bilingual field that may be left empty, but only in both languages at once. */
+const optionalLocalized = z
+  .object({ id: z.string().trim().default(''), en: z.string().trim().default('') })
+  .refine((v) => !v.id === !v.en, 'Isi kedua bahasa, atau kosongkan keduanya / Fill in both languages or neither')
+  .nullish();
+
 const singletonsBase = 'src/content/singletons';
 
 const site = defineCollection({
@@ -29,7 +35,6 @@ const processFlow = defineCollection({
   loader: glob({ base: singletonsBase, pattern: 'process-flow.yaml' }),
   schema: ({ image }) =>
     z.object({
-      eyebrow: localized,
       heading: localized,
       intro: localized,
       steps: z
@@ -63,7 +68,6 @@ const homeScenes = defineCollection({
         )
         .length(4, 'The numbers scene must have exactly 4 numbers'),
       capabilities: z.object({
-        eyebrow: localized,
         heading: localized,
         intro: localized,
         panels: z
@@ -80,21 +84,36 @@ const homeScenes = defineCollection({
           .max(6, 'The capabilities scene needs 3 to 6 panels'),
       }),
       quality: z.object({
-        eyebrow: localized,
         heading: localized,
         intro: localized,
         steps: z
           .array(z.object({ title: localized, body: localized, photo: image(), alt: localized }))
           .length(3, 'The quality scene must have exactly 3 steps'),
-        badges: z.array(z.object({ name: z.string().min(1), detail: localized })).max(4),
+        badges: z
+          .array(
+            z.object({
+              name: z.string().min(1),
+              detail: localized,
+              /** year first certified */
+              since: z.number().int().min(1900).max(2100).nullish(),
+              validUntil: z.coerce.date().nullish(),
+              scope: optionalLocalized,
+            }),
+          )
+          .max(4),
       }),
-      part: z.object({ eyebrow: localized, heading: localized, body: localized, poster: image(), alt: localized }),
+      part: z.object({ heading: localized, body: localized, poster: image(), alt: localized }),
       trustedBy: z.object({
         heading: localized,
         note: localized,
         names: z.array(z.string().trim().min(1)).min(2).max(12),
       }),
-      cta: z.object({ heading: localized, body: localized }),
+      cta: z.object({
+        heading: localized,
+        body: localized,
+        /** what to send with a quotation request */
+        checklist: z.array(localized).max(5).default([]),
+      }),
     }),
 });
 

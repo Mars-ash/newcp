@@ -1,8 +1,11 @@
 ---
 /**
- * H8 CTA band + contact details (PRD §7.1, §7.12). Target of every "Request a quotation"
- * button until the Contact page and its RFQ form exist (Phase 3); until then the main button
- * opens an email with the subject filled in.
+ * H8 CTA band (PRD §7.1, §7.12). Target of every "Request a quotation" button until the Contact
+ * page and its RFQ form exist (Phase 3); until then the main button opens an email with the
+ * subject and a short form filled in, and the list beside it says what to send.
+ * If no mail app opens, the address is right under the buttons, with a copy button (shown only
+ * where the clipboard can be used). The contact details themselves are in the footer below.
+ * No promises (reply time, confidentiality) until BMI confirms them.
  * The "Download PDF" button waits for a company-profile PDF that is fit to publish.
  */
 import { getEntry } from 'astro:content';
@@ -18,39 +21,38 @@ const site = (await getEntry('site', 'site'))?.data;
 if (!home || !site) throw new Error('src/content/singletons/home-scenes.yaml or site.yaml is missing');
 const t = ui[lang];
 const tel = site.phone.replace(/\s+/g, '');
-const mailto = `mailto:${site.email}?subject=${encodeURIComponent(t.contact.rfqSubject)}`;
+const body = t.contact.rfqBody.replace(/\n/g, '\r\n');
+const mailto = `mailto:${site.email}?subject=${encodeURIComponent(t.contact.rfqSubject)}&body=${encodeURIComponent(body)}`;
+const checklist = home.cta.checklist;
 ---
 
 <section id="kontak" class="cta" aria-labelledby="cta-title">
   <div class="cta-frame">
     <div class="cta-ask">
-      <p class="cta-eyebrow">{t.contact.heading}</p>
       <h2 id="cta-title" class="cta-title">{l(home.cta.heading, lang)}</h2>
       <p class="cta-body">{l(home.cta.body, lang)}</p>
       <div class="cta-actions">
         <a class="cta-primary" href={mailto}>{t.contact.rfqEmail}</a>
         <a class="cta-secondary" href={`tel:${tel}`}>{t.nav.call} <span class="tabular">{site.phone}</span></a>
       </div>
+      <p class="cta-fallback">
+        {t.contact.fallback}
+        <a href={`mailto:${site.email}`} class="cta-link">{site.email}</a>
+        <button type="button" class="cta-copy" data-copy={site.email} data-done={t.contact.copied} hidden>
+          {t.contact.copy}
+        </button>
+        <span class="sr-only" role="status" data-copy-status data-message={t.contact.copiedLong}></span>
+      </p>
     </div>
 
-    <dl class="cta-details">
-      <div>
-        <dt>{t.contact.email}</dt>
-        <dd><a href={`mailto:${site.email}`} class="cta-link">{site.email}</a></dd>
+    {checklist.length > 0 && (
+      <div class="cta-include">
+        <p class="cta-include-title" id="cta-include-title">{t.contact.include}</p>
+        <ul class="cta-include-list" aria-labelledby="cta-include-title">
+          {checklist.map((item) => <li>{l(item, lang)}</li>)}
+        </ul>
       </div>
-      <div>
-        <dt>{t.contact.phone}</dt>
-        <dd><a href={`tel:${tel}`} class="cta-link tabular">{site.phone}</a></dd>
-      </div>
-      <div>
-        <dt>{t.contact.hours}</dt>
-        <dd>{l(site.hours, lang)}</dd>
-      </div>
-      <div>
-        <dt>{t.contact.address}</dt>
-        <dd class="cta-address">{site.name}<br />{site.address}</dd>
-      </div>
-    </dl>
+    )}
   </div>
 </section>
 
@@ -61,20 +63,12 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent(t.contact.rfqS
   }
   .cta-frame {
     display: grid;
-    gap: 56px;
+    gap: 48px;
     max-width: 80rem;
     margin-inline: auto;
     padding: 80px 20px 88px;
   }
-  .cta-eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-amber);
-  }
   .cta-title {
-    margin-top: 12px;
     max-width: 18ch;
     font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem);
     line-height: 1.08;
@@ -120,27 +114,15 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent(t.contact.rfqS
   .cta-secondary:hover {
     border-color: var(--color-paper);
   }
-
-  .cta-details {
-    display: grid;
-    gap: 28px;
-    margin: 0;
-    align-content: start;
-  }
-  .cta-details dt {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  .cta-fallback {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-top: 20px;
+    font-size: 0.9375rem;
+    line-height: 1.5;
     color: var(--color-steel);
-  }
-  .cta-details dd {
-    margin: 6px 0 0;
-    font-size: 1.0625rem;
-    line-height: 1.55;
-  }
-  .cta-address {
-    white-space: pre-line;
   }
   .cta-link {
     font-weight: 600;
@@ -152,22 +134,96 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent(t.contact.rfqS
     color: var(--color-paper);
     text-decoration: underline;
   }
-
-  @media (min-width: 640px) {
-    .cta-details {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  .cta-copy {
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid rgb(245 243 238 / 0.3);
+    border-radius: 4px;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-paper);
+    background: transparent;
+    cursor: pointer;
+    transition: border-color 150ms;
   }
+  .cta-copy:hover {
+    border-color: var(--color-paper);
+  }
+  /* a 32px button gets a 44px touch target */
+  .cta-copy {
+    position: relative;
+  }
+  .cta-copy::after {
+    content: '';
+    position: absolute;
+    inset: -6px -2px;
+  }
+
+  .cta-include-title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .cta-include-list {
+    display: grid;
+    gap: 12px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cta-include-list li {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    padding-top: 12px;
+    border-top: 1px solid rgb(245 243 238 / 0.12);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    color: var(--color-paper);
+  }
+  /* a small square, as between the customer names */
+  .cta-include-list li::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    margin-top: 0.6em;
+    background: var(--color-amber);
+  }
+
   @media (min-width: 1024px) {
     .cta-frame {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
       gap: 64px;
       padding: 112px 32px 120px;
     }
-    .cta-details {
-      grid-template-columns: none;
+    .cta-include {
+      align-self: end;
       padding-left: 48px;
       border-left: 1px solid rgb(245 243 238 / 0.12);
     }
   }
 </style>
+
+<script>
+  // Copy the address where the clipboard API is available; elsewhere the button stays hidden.
+  const button = document.querySelector<HTMLButtonElement>('.cta-copy');
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
+  if (button && status && navigator.clipboard && window.isSecureContext) {
+    const label = button.textContent!.trim();
+    let timer = 0;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy!);
+        button.textContent = button.dataset.done!;
+        status.textContent = status.dataset.message!;
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          button.textContent = label;
+          status.textContent = '';
+        }, 2400);
+      } catch {
+        button.hidden = true; // the address itself is still there to select
+      }
+    });
+  }
+</script>

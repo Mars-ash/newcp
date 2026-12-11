@@ -5,6 +5,8 @@
  * so the next card slides up over it and the cards form a deck. While a card is being covered
  * it shrinks a little and dims (GSAP, scrubbed), so the deck reads as depth.
  * The stacking itself is plain CSS: the browser holds the cards, the script only scales them.
+ * Below 1024px the stacked card puts its text above the photo: the next card slides up over the
+ * photo first, and the text stays readable until the card is almost covered.
  * Reduced motion, short screens and no JS: an ordinary list of cards.
  * Links to each Facilities page come with those pages (Phase 3).
  */
@@ -28,10 +30,7 @@ const total = String(cap.panels.length).padStart(2, '0');
 <section id="kapabilitas" class="cap" aria-labelledby="cap-title" style={`--n: ${cap.panels.length}`}>
   <div class="cap-frame">
     <header class="cap-head">
-      <div>
-        <p class="cap-eyebrow">{l(cap.eyebrow, lang)}</p>
-        <h2 id="cap-title" class="cap-heading">{l(cap.heading, lang)}</h2>
-      </div>
+      <h2 id="cap-title" class="cap-heading">{l(cap.heading, lang)}</h2>
       <div>
         <p class="cap-intro">{l(cap.intro, lang)}</p>
         <a class="cap-skip" href={`#${nextId}`}>{ui[lang].capabilities.skip}<span aria-hidden="true"> ↓</span></a>
@@ -82,16 +81,7 @@ const total = String(cap.panels.length).padStart(2, '0');
     gap: 16px;
     margin-bottom: 40px;
   }
-  .cap-eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-brand);
-  }
   .cap-heading {
-    margin-top: 8px;
     font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem);
     line-height: 1.08;
     font-weight: 700;
@@ -244,8 +234,8 @@ const total = String(cap.panels.length).padStart(2, '0');
     .cap {
       --stick: 16px;
       --peek: 10px;
-      /* capped so a tall tablet does not get a card that is mostly photo */
-      --card-h: min(calc(100svh - var(--stick) * 2 - var(--peek) * (var(--n) - 1)), 720px);
+      /* capped so a tall phone or tablet does not get a card that is mostly photo */
+      --card-h: min(calc(100svh - var(--stick) * 2 - var(--peek) * (var(--n) - 1)), 600px);
     }
     .cap-card {
       position: sticky;
@@ -264,6 +254,13 @@ const total = String(cap.panels.length).padStart(2, '0');
     }
     .cap-text {
       flex: none;
+    }
+  }
+  /* one column: text first, so a covering card hides the photo before the words */
+  @media (prefers-reduced-motion: no-preference) and (min-height: 560px) and (max-width: 1023.98px) {
+    .cap-text {
+      order: -1;
+      padding-bottom: 20px;
     }
   }
   @media (prefers-reduced-motion: no-preference) and (min-height: 560px) and (min-width: 1024px) {

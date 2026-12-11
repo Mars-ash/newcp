@@ -2,16 +2,16 @@
 /**
  * H2 "Proof in numbers" (PRD §7.1, §8.2). Four figures that count with scroll progress and
  * count back when scrolling up; a green rule above each one fills as it counts.
- * - pin (≥1024 wide, ≥520 tall): the frame sticks for 50vh and the figures count one after
- *   another, starting as the section comes into view.
- * - scrub (narrower or shorter screens): no pin; each figure counts as it rises from the
- *   bottom of the screen to 60% of its height.
- * Reduced motion and no JS: the final figures, rules full. A year counts back from the current
- * year (2026 → 2005) instead of up from 0.
+ * No pin: each figure counts while it rises through the bottom third of the screen, so it shows
+ * its true value by the time it reaches the reading area. A year is never counted (a counting
+ * year is a wrong year): it stays final while its rule fills.
+ * Under the figures, one line of proof: the main certificate and the direct customers, linked
+ * to their sections further down.
+ * Reduced motion and no JS: the final figures, rules full.
  * Screen readers get the final figure only (.sr-only); the counting copy is aria-hidden.
  */
 import { getEntry } from 'astro:content';
-import { l, langTag, type Lang } from '../../i18n';
+import { l, langTag, ui, type Lang } from '../../i18n';
 
 interface Props {
   lang: Lang;
@@ -30,6 +30,14 @@ const figures = home.numbers.map((n) => {
   }).format(n.value);
   return { ...n, decimals, text };
 });
+
+// Proof line: the first certificate and the customers (first three names, short form).
+const t = ui[lang];
+const cert = home.quality.badges[0];
+const names = home.trustedBy.names;
+const short = (name: string) => name.replace(/^PT\s+/i, '').replace(/\s+(Manufacturing\s+)?Indonesia$/i, '');
+const lead = names.slice(0, 3).map(short);
+const listed = lead.length > 1 ? `${lead.slice(0, -1).join(', ')} ${t.proof.and} ${lead[lead.length - 1]}` : lead[0];
 ---
 
 <section id="angka" class="num" aria-labelledby="num-title">
@@ -54,6 +62,14 @@ const figures = home.numbers.map((n) => {
         </div>
       ))}
     </dl>
+    <p class="num-proof">
+      {cert && (
+        <a href="#kualitas" class="num-proof-link">
+          <span><strong>{cert.name}</strong>{cert.since && ` ${t.proof.since} ${cert.since}`}</span>
+        </a>
+      )}
+      <a href="#pelanggan" class="num-proof-link">{t.proof.customers(names.length, listed)}</a>
+    </p>
   </div>
 </section>
 
@@ -145,6 +161,33 @@ const figures = home.numbers.map((n) => {
     line-height: 1.45;
     color: var(--color-muted);
   }
+  .num-proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    margin-top: 44px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-rule);
+  }
+  .num-proof-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule);
+    text-underline-offset: 5px;
+    transition: text-decoration-color 150ms;
+  }
+  .num-proof-link strong {
+    font-weight: 600;
+    color: var(--color-brand);
+  }
+  .num-proof-link:hover {
+    text-decoration-color: var(--color-brand);
+  }
 
   @media (min-width: 1024px) {
     .num-frame {
@@ -162,21 +205,12 @@ const figures = home.numbers.map((n) => {
       max-width: 30ch;
       font-size: 1rem;
     }
+    .num-proof {
+      margin-top: 56px;
+      font-size: 1.0625rem;
+    }
   }
 
-  /* pin: the frame is one screen tall and sticks while the page scrolls 50vh past it */
-  .num[data-pin] {
-    height: 150svh;
-  }
-  .num[data-pin] .num-frame {
-    position: sticky;
-    top: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    height: 100svh;
-    padding-block: 0;
-  }
   .num[data-live] .num-fill {
     will-change: transform;
   }
@@ -184,13 +218,6 @@ const figures = home.numbers.map((n) => {
 
 <script>
   import { gsap, liveWhenNear, MOTION } from '../../lib/motion/gsap';
-
-  /** Keep in step with the data-pin rules above. */
-  const LAYOUTS = {
-    pin: `(min-width: 1024px) and (min-height: 520px) and ${MOTION}`,
-    scrub: [`(max-width: 1023.98px) and ${MOTION}`, `(max-height: 519.98px) and ${MOTION}`].join(', '),
-  };
-  type Layout = Record<keyof typeof LAYOUTS, boolean>;
 
   const root = document.getElementById('angka');
 
@@ -206,8 +233,8 @@ const figures = home.numbers.map((n) => {
         maximumFractionDigits: decimals,
         useGrouping: false,
       });
-      // A year counts back from now to the founding year; anything else counts up from 0.
-      const isYear = Number.isInteger(to) && to >= 1900 && to < thisYear;
+      // A year is shown as it is (only its rule fills); anything else counts up from 0.
+      const isYear = Number.isInteger(to) && to >= 1900 && to <= thisYear;
       const state = { v: to };
       let shown = out.dataset.final!;
       const render = () => {
@@ -218,51 +245,29 @@ const figures = home.numbers.map((n) => {
         state.v = to;
         out.textContent = shown = out.dataset.final!;
       };
-      return { item, fill: item.querySelector<HTMLElement>('.num-fill')!, state, from: isYear ? thisYear : 0, to, render, reset };
+      return { item, fill: item.querySelector<HTMLElement>('.num-fill')!, state, from: isYear ? to : 0, to, render, reset };
     });
-    const renderAll = () => counters.forEach((c) => c.render());
 
-    gsap.matchMedia().add(LAYOUTS, (ctx) => {
-      const { pin, scrub } = ctx.conditions as Layout;
-      if (!pin && !scrub) return;
+    gsap.matchMedia().add(MOTION, () => {
       const unlive = liveWhenNear(root);
       const touch = window.matchMedia('(pointer: coarse)').matches;
-
-      if (pin) {
-        root.dataset.pin = '';
-        // Counting starts as the figures come up from the bottom of the screen and ends with a
-        // short hold before the frame scrolls away.
-        const tl = gsap.timeline({
-          defaults: { ease: 'none' },
-          onUpdate: renderAll,
-          scrollTrigger: { trigger: root, start: 'top 65%', end: 'bottom bottom', scrub: touch ? 1 : 0.6 },
-        });
-        counters.forEach((c, i) => {
-          const at = i * 0.16;
-          tl.fromTo(c.state, { v: c.from }, { v: c.to, duration: 0.4 }, at);
-          tl.fromTo(c.fill, { scaleX: 0 }, { scaleX: 1, duration: 0.4 }, at);
-        });
-        tl.to({}, { duration: 0.12 }, 0.88);
-      } else {
-        root.dataset.scrub = '';
-        counters.forEach((c) => {
-          gsap
-            .timeline({
-              defaults: { ease: 'none' },
-              onUpdate: c.render,
-              scrollTrigger: { trigger: c.item, start: 'top 95%', end: 'top 60%', scrub: touch ? 1 : 0.5 },
-            })
-            .fromTo(c.state, { v: c.from }, { v: c.to }, 0)
-            .fromTo(c.fill, { scaleX: 0 }, { scaleX: 1 }, 0);
-        });
-      }
-      renderAll();
+      // Each figure counts while it rises from the bottom edge to 70% of the screen height,
+      // so it reads true by the time it reaches the reading area.
+      counters.forEach((c) => {
+        gsap
+          .timeline({
+            defaults: { ease: 'none' },
+            onUpdate: c.render,
+            scrollTrigger: { trigger: c.item, start: 'top 95%', end: 'top 70%', scrub: touch ? 1 : 0.5 },
+          })
+          .fromTo(c.state, { v: c.from }, { v: c.to }, 0)
+          .fromTo(c.fill, { scaleX: 0 }, { scaleX: 1 }, 0);
+      });
+      counters.forEach((c) => c.render());
 
       return () => {
         unlive();
         counters.forEach((c) => c.reset());
-        delete root.dataset.pin;
-        delete root.dataset.scrub;
       };
     });
   }

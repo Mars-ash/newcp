@@ -1,0 +1,321 @@
+---
+/**
+ * Page bar for the long Home scroll (PRD §6.4, §8.2, §13.1): Call and Request a Quotation from
+ * anywhere on the page, a section index on wide screens, and a thin progress line.
+ * - Phones and tablets: docked at the bottom, in thumb reach. Wide screens: at the top.
+ * - It slides in when the reader scrolls back up (looking for a way out, or for the contact)
+ *   and slides away while they read forward, so it never sits over a held scene while it plays.
+ *   Never over the hero (its own buttons are there), and not once the contact section is on
+ *   screen. Keyboard focus inside it keeps it shown.
+ * - The progress line along the top edge of the window shows how far down the page the reader is.
+ * Without JS the bar never shows; the header and the contact section still work.
+ */
+import { getEntry } from 'astro:content';
+import { ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const site = (await getEntry('site', 'site'))?.data;
+if (!site) throw new Error('src/content/singletons/site.yaml is missing');
+const t = ui[lang];
+const tel = site.phone.replace(/\s+/g, '');
+const sections = [
+  { id: 'coil-to-delivery', label: t.pageNav.sections.flow },
+  { id: 'kapabilitas', label: t.pageNav.sections.capabilities },
+  { id: 'kualitas', label: t.pageNav.sections.quality },
+  { id: 'pelanggan', label: t.pageNav.sections.customers },
+];
+---
+
+<div class="pnav-progress" aria-hidden="true"><span class="pnav-progress-bar"></span></div>
+<nav class="pnav" aria-label={t.pageNav.label}>
+  <div class="pnav-inner">
+    <a href="#content" class="pnav-brand">BMI</a>
+    <ul class="pnav-index">
+      {sections.map((s) => (
+        <li><a href={`#${s.id}`} data-section={s.id}>{s.label}</a></li>
+      ))}
+    </ul>
+    <div class="pnav-actions">
+      <a href={`tel:${tel}`} class="pnav-call">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
+        </svg>
+        <span class="pnav-call-label">{t.nav.call}</span>
+        <span class="pnav-call-number tabular">{site.phone}</span>
+      </a>
+      <a href="#kontak" class="pnav-rfq">{t.nav.rfq}</a>
+    </div>
+  </div>
+</nav>
+
+<style>
+  .pnav {
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    position: fixed;
+    z-index: 60;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    visibility: hidden;
+    transform: translateY(100%);
+    transition: transform 280ms var(--ease), visibility 0s linear 280ms;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--color-graphite-2);
+    color: var(--color-paper);
+    border-top: 1px solid rgb(245 243 238 / 0.14);
+  }
+  .pnav[data-show] {
+    visibility: visible;
+    transform: none;
+    transition: transform 280ms var(--ease), visibility 0s;
+  }
+  .pnav-inner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 8px 12px;
+  }
+  .pnav-brand,
+  .pnav-index,
+  .pnav-call-number {
+    display: none;
+  }
+  .pnav-actions {
+    display: flex;
+    flex: 1;
+    gap: 8px;
+  }
+  .pnav-call,
+  .pnav-rfq {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 48px;
+    border-radius: 4px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 150ms, border-color 150ms, color 150ms;
+  }
+  .pnav-call {
+    padding-inline: 16px;
+    color: var(--color-paper);
+    border: 1px solid rgb(245 243 238 / 0.3);
+  }
+  .pnav-call:hover {
+    border-color: var(--color-paper);
+  }
+  .pnav-call svg {
+    width: 20px;
+    height: 20px;
+  }
+  .pnav-rfq {
+    flex: 1;
+    padding-inline: 20px;
+    color: #fff;
+    background: var(--color-brand);
+  }
+  .pnav-rfq:hover {
+    background: var(--color-brand-dark);
+  }
+
+  .pnav-progress {
+    position: fixed;
+    z-index: 61;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms;
+  }
+  .pnav-progress[data-show] {
+    opacity: 1;
+  }
+  .pnav-progress-bar {
+    display: block;
+    height: 100%;
+    background: var(--color-brand-light);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pnav,
+    .pnav[data-show] {
+      transition: none;
+    }
+  }
+
+  /* wide screens: a bar along the top with the section index */
+  @media (min-width: 1024px) {
+    .pnav {
+      top: 0;
+      bottom: auto;
+      transform: translateY(-100%);
+      padding-bottom: 0;
+      background: var(--color-paper);
+      color: var(--color-ink);
+      border-top: 0;
+      border-bottom: 1px solid var(--color-rule);
+    }
+    .pnav-inner {
+      gap: 24px;
+      padding: 8px 32px;
+    }
+    .pnav-brand {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: 1.375rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--color-brand);
+    }
+    .pnav-index {
+      display: flex;
+      flex: 1;
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .pnav-index a {
+      display: inline-flex;
+      align-items: center;
+      height: 44px;
+      padding-inline: 12px;
+      font-size: 0.9375rem;
+      color: var(--color-muted);
+      text-underline-offset: 6px;
+      text-decoration-thickness: 2px;
+    }
+    .pnav-index a:hover {
+      color: var(--color-ink);
+      text-decoration: underline;
+      text-decoration-color: var(--color-rule);
+    }
+    .pnav-index a[aria-current] {
+      color: var(--color-ink);
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-color: var(--color-brand);
+    }
+    .pnav-actions {
+      flex: none;
+      gap: 12px;
+    }
+    .pnav-call {
+      height: 44px;
+      padding-inline: 8px;
+      border: 0;
+      color: var(--color-ink);
+    }
+    .pnav-call:hover {
+      color: var(--color-brand);
+    }
+    .pnav-call-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .pnav-call-number {
+      display: inline;
+      font-weight: 500;
+    }
+    .pnav-rfq {
+      flex: none;
+      height: 44px;
+    }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('.pnav');
+  const line = document.querySelector<HTMLElement>('.pnav-progress');
+
+  if (nav && line) {
+    const fill = line.firstElementChild as HTMLElement;
+    const hero = document.querySelector<HTMLElement>('.hero');
+    const contact = document.getElementById('kontak');
+    const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('[data-section]'));
+
+    // Positions in the page, measured again whenever the page changes size.
+    let heroEnd = 0;
+    let contactTop = Infinity;
+    let tops: number[] = [];
+    let maxScroll = 1;
+    const measure = () => {
+      const y = window.scrollY;
+      // the bar may show once the hero's lower half has left the screen
+      heroEnd = hero ? hero.getBoundingClientRect().bottom + y - window.innerHeight * 0.5 : 0;
+      contactTop = contact ? contact.getBoundingClientRect().top + y : Infinity;
+      tops = links.map((a) => document.getElementById(a.dataset.section!)?.getBoundingClientRect().top ?? Infinity).map((t) => t + y);
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    };
+
+    let anchorY = window.scrollY; // where the current scroll direction started
+    let wantShow = false;
+    let active = -1;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const y = window.scrollY;
+      // a direction counts after 8px, so small jitters do not flick the bar
+      if (y < anchorY - 8) {
+        wantShow = true;
+        anchorY = y;
+      } else if (y > anchorY + 8) {
+        wantShow = false;
+        anchorY = y;
+      }
+      const pastHero = y > heroEnd;
+      const atContact = y + window.innerHeight > contactTop + 64;
+      const focused = nav.contains(document.activeElement);
+      nav.toggleAttribute('data-show', pastHero && !atContact && (wantShow || focused));
+      line.toggleAttribute('data-show', pastHero);
+      fill.style.transform = `scaleX(${Math.min(1, y / maxScroll).toFixed(4)})`;
+
+      // the section index: the last section whose top has passed the middle of the screen
+      let k = -1;
+      tops.forEach((top, i) => {
+        if (y + window.innerHeight * 0.5 >= top) k = i;
+      });
+      if (k !== active) {
+        active = k;
+        links.forEach((a, i) => (i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      }
+    };
+    const queue = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', queue, { passive: true });
+    nav.addEventListener('focusin', queue);
+    nav.addEventListener('focusout', queue);
+    new ResizeObserver(() => {
+      measure();
+      queue();
+    }).observe(document.body);
+    window.addEventListener('load', () => {
+      measure();
+      queue();
+    });
+    measure();
+    update();
+  }
+</script>

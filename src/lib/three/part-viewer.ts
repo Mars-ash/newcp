@@ -68,12 +68,18 @@ export async function createPartViewer(canvas: HTMLCanvasElement, url: string): 
   let width = 0;
   let height = 0;
 
+  // A flat part seen edge-on is a thin line, and any flip from face to back passes that view.
+  // So the face and the back each get a long, slow tilt, and the flip between them is short and
+  // steep (cubic in-out), in the middle of the stretch where the stage is held on screen
+  // (progress 0.4–0.6 for a 150svh section). Near edge-on lasts about 1% of the scroll.
+  const FLIP_AT = 0.46;
+  const FLIP_LEN = 0.08;
+  const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
   const render = () => {
-    // progress runs while the section crosses the screen; the flip happens in its middle part,
-    // while the stage is held on screen, eased in and out.
-    const t = Math.min(1, Math.max(0, (progress - 0.3) / 0.4));
-    const flip = t * t * (3 - 2 * t);
-    roll.rotation.x = -0.5 + flip * (Math.PI + 1);
+    const t = Math.min(1, Math.max(0, (progress - FLIP_AT) / FLIP_LEN));
+    const tilt = (progress - 0.5) * 0.5; // slow drift across the whole scene
+    roll.rotation.x = -0.3 + tilt + easeInOut(t) * Math.PI;
     pivot.rotation.set(0.3, -0.5 + progress * 0.7, 0.1);
     renderer.render(scene, camera);
   };

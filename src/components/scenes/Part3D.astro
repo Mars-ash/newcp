@@ -4,18 +4,21 @@
  * scroll progress turns the part. The poster render shows first; three.js and the model load
  * only when the section is about one viewport away, and the canvas replaces the poster once the
  * first frame is drawn.
- * Reduced motion, Save-Data, no WebGL or a load error: the poster stays, the section does not stick.
+ * Reduced motion, Save-Data, no WebGL or a load error: the poster stays, the section does not stick,
+ * and the "scroll to turn it" hint and the skip link are not shown (they only make sense while it turns).
  */
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
-import { l, type Lang } from '../../i18n';
+import { l, ui, type Lang } from '../../i18n';
 
 interface Props {
   lang: Lang;
   model: string;
+  /** id of the element right after the scene, for the skip link */
+  nextId: string;
 }
 
-const { lang, model } = Astro.props;
+const { lang, model, nextId } = Astro.props;
 const home = (await getEntry('homeScenes', 'home-scenes'))?.data;
 if (!home) throw new Error('src/content/singletons/home-scenes.yaml is missing');
 const part = home.part;
@@ -24,9 +27,10 @@ const part = home.part;
 <section id="part-3d" class="p3d" data-model={model} aria-labelledby="p3d-title">
   <div class="p3d-sticky">
     <div class="p3d-text">
-      <p class="p3d-eyebrow">{l(part.eyebrow, lang)}</p>
       <h2 id="p3d-title" class="p3d-title">{l(part.heading, lang)}</h2>
       <p class="p3d-body">{l(part.body, lang)}</p>
+      <p class="p3d-hint">{ui[lang].part.hint}</p>
+      <a class="p3d-skip" href={`#${nextId}`}>{ui[lang].part.skip}<span aria-hidden="true"> ↓</span></a>
     </div>
     <div class="p3d-stage">
       <Image
@@ -57,15 +61,7 @@ const part = home.part;
     margin-inline: auto;
     padding: 72px 20px;
   }
-  .p3d-eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-amber);
-  }
   .p3d-title {
-    margin-top: 8px;
     font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem);
     line-height: 1.08;
     font-weight: 700;
@@ -78,6 +74,33 @@ const part = home.part;
     font-size: 1.0625rem;
     line-height: 1.55;
     color: var(--color-steel);
+  }
+  /* the hint and the skip link belong to the turning part only */
+  .p3d-hint,
+  .p3d-skip {
+    display: none;
+  }
+  .p3d[data-turn] .p3d-hint {
+    display: block;
+    margin-top: 8px;
+    max-width: 44ch;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-steel);
+  }
+  .p3d[data-turn] .p3d-skip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 8px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-brand-light);
+    text-underline-offset: 4px;
+  }
+  .p3d-skip:hover {
+    color: var(--color-paper);
+    text-decoration: underline;
   }
   .p3d-stage {
     position: relative;
@@ -116,7 +139,7 @@ const part = home.part;
 
   /* Stick while the part turns (only when the 3D view can run: set by the script). */
   .p3d[data-turn] {
-    height: 170svh;
+    height: 150svh;
   }
   .p3d[data-turn] .p3d-sticky {
     position: sticky;

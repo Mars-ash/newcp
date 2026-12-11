@@ -17,6 +17,13 @@ function t(label: string, opts: { max?: number; multiline?: boolean } = {}) {
   );
 }
 
+/** Bilingual text that may be left empty (both languages, or neither: checked by the content schema). */
+function tOptional(label: string, opts: { max?: number; multiline?: boolean } = {}) {
+  const text = (lang: string) =>
+    fields.text({ label: `${label} (${lang})`, multiline: opts.multiline, validation: { length: { max: opts.max } } });
+  return fields.object({ id: text('ID'), en: text('EN') }, { label, layout: [6, 6] });
+}
+
 /** Required image in src/assets/images/<folder>, read through Astro's image() helper. */
 function imageField(label: string, folder: string) {
   return fields.image({
@@ -97,7 +104,6 @@ export default config({
         ),
         capabilities: fields.object(
           {
-            eyebrow: t('Label kecil', { max: 32 }),
             heading: t('Judul', { max: 48 }),
             intro: t('Pengantar', { multiline: true, max: 140 }),
             panels: fields.array(
@@ -128,7 +134,6 @@ export default config({
         ),
         quality: fields.object(
           {
-            eyebrow: t('Label kecil', { max: 32 }),
             heading: t('Judul', { max: 48 }),
             intro: t('Pengantar', { multiline: true, max: 160 }),
             steps: fields.array(
@@ -148,6 +153,9 @@ export default config({
               fields.object({
                 name: fields.text({ label: 'Nama sertifikat, mis. ISO 9001:2015', validation: { isRequired: true, length: { max: 24 } } }),
                 detail: t('Keterangan singkat', { max: 40 }),
+                since: fields.integer({ label: 'Tahun pertama kali tersertifikasi (opsional)', validation: { min: 1900, max: 2100 } }),
+                validUntil: fields.date({ label: 'Berlaku sampai (opsional)' }),
+                scope: tOptional('Ruang lingkup (opsional)', { multiline: true, max: 160 }),
               }),
               {
                 label: 'Sertifikat (maks. 4)',
@@ -160,7 +168,6 @@ export default config({
         ),
         part: fields.object(
           {
-            eyebrow: t('Label kecil', { max: 32 }),
             heading: t('Judul', { max: 48 }),
             body: t('Keterangan', { multiline: true, max: 140 }),
             poster: imageField('Gambar part (tampil sebelum 3D siap, atau tanpa 3D)', 'part'),
@@ -187,6 +194,11 @@ export default config({
           {
             heading: t('Judul ajakan', { max: 48 }),
             body: t('Kalimat ajakan', { multiline: true, max: 120 }),
+            checklist: fields.array(t('Poin', { max: 60 }), {
+              label: 'Yang perlu disertakan dalam email (maks. 5)',
+              itemLabel: (props) => props.fields.id.value || 'Poin',
+              validation: { length: { max: 5 } },
+            }),
           },
           { label: 'Ajakan penawaran (di atas kontak)' },
         ),
@@ -198,7 +210,6 @@ export default config({
       path: 'src/content/singletons/process-flow',
       format: { data: 'yaml' },
       schema: {
-        eyebrow: t('Label kecil', { max: 32 }),
         heading: t('Judul', { max: 48 }),
         intro: t('Pengantar', { multiline: true, max: 160 }),
         steps: fields.array(
