@@ -1,0 +1,14 @@
+ref: 'Bracket ber-tapping'
+order: 7
+category: sub-assy
+name:
+  id: Bracket ber-tapping
+  en: Tapped bracket
+material: 'SPCC'
+thickness: 1.6
+wire: false
+example: true
+photo: '@assets/images/products/tapped-bracket.jpg'
+alt:
+  id: Bracket dengan lubang ulir
+  en: Bracket with tapped holes

@@ -1,0 +1,205 @@
+---
+/**
+ * Products › category pages (PRD §7.10–7.11): the parts gallery, where the parts are made, and a
+ * quotation email that names the category. Dies, Jigs & Fixtures also gets its make-to-order steps.
+ */
+import { getCollection, getEntry } from 'astro:content';
+import PageNext from '../../../components/inner/PageNext.astro';
+import PartGallery from '../../../components/inner/PartGallery.astro';
+import { l, locales, ui, type Lang } from '../../../i18n';
+import InnerPage from '../../../layouts/InnerPage.astro';
+import { getProcessFigures } from '../../../lib/facility-figures';
+import { getCategories, getNav, paths } from '../../../lib/site-nav';
+
+export async function getStaticPaths() {
+  const categories = await getCategories();
+  return locales.flatMap((lang) => categories.map((category) => ({ params: { lang, category: category.id }, props: { category } })));
+}
+
+const { category } = Astro.props;
+const lang = Astro.params.lang as Lang;
+const t = ui[lang];
+const tp = t.pages.products;
+const [site, categories, all, facilityPages, nav, processFig] = await Promise.all([
+  getEntry('site', 'site'),
+  getCategories(),
+  getCollection('parts'),
+  getCollection('facilityPages'),
+  getNav(lang),
+  getProcessFigures(lang),
+]);
+if (!site) throw new Error('site.yaml is missing');
+const c = category.data;
+const name = l(c.name, lang);
+const parts = all.filter((p) => p.data.category === category.id).sort((a, b) => a.data.order - b.data.order);
+const isTooling = category.id === 'dies-jigs-fixtures';
+
+// Where each process is described on the Facilities pages.
+const sectionTitle = (page: string, key: string) => {
+  const s = facilityPages.find((p) => p.id === page)?.data.sections.find((x) => x.key === key);
+  return s ? l(s.title, lang) : key;
+};
+const processLinks = {
+  stamping: { label: sectionTitle('production-lines', 'progressive'), href: `${paths.facility(lang, 'production-lines')}#progressive` },
+  forming: { label: sectionTitle('production-lines', 'forming'), href: `${paths.facility(lang, 'production-lines')}#forming` },
+  welding: { label: sectionTitle('production-lines', 'welding'), href: `${paths.facility(lang, 'production-lines')}#welding` },
+  tapping: { label: sectionTitle('production-lines', 'tapping'), href: `${paths.facility(lang, 'production-lines')}#tapping` },
+  tooling: { label: tp.toolingLink, href: paths.facility(lang, 'tooling-engineering') },
+};
+// What a buyer would quote: how many parts are shown, and the machines this category is made on.
+const figures = [
+  { value: String(parts.length), label: lang === 'id' ? 'Part di galeri' : 'Parts shown' },
+  ...c.processes.map((key) => processFig[key]),
+].slice(0, 4);
+const toc = [
+  { id: 'galeri', label: tp.gallery },
+  ...(isTooling ? [{ id: 'proses', label: tp.processDies }] : []),
+  { id: 'dibuat-di', label: tp.process },
+];
+const group = nav.find((g) => g.key === 'products')!;
+const here = paths.category(lang, category.id);
+---
+
+<InnerPage
+  lang={lang}
+  title={`${name} · ${site.data.name}`}
+  description={l(c.intro, lang)}
+  crumbs={[
+    { label: t.nav.products, href: paths.products(lang) },
+    { label: name, href: here },
+  ]}
+  heading={name}
+  lead={l(c.intro, lang)}
+  figures={figures}
+  parts={parts.slice(0, 4).map((p) => ({ photo: p.data.photo, alt: l(p.data.alt, lang) }))}
+  toc={toc}
+  topic={name}
+>
+  <section id="galeri" class="block block-white" aria-labelledby="galeri-title">
+    <div class="block-frame">
+      <h2 id="galeri-title" class="block-title">{tp.gallery}</h2>
+      <div class="block-body">
+        <PartGallery lang={lang} parts={parts} categories={categories} />
+      </div>
+    </div>
+  </section>
+
+  {isTooling && (
+    <section id="proses" class="block" aria-labelledby="proses-title">
+      <div class="block-frame">
+        <h2 id="proses-title" class="block-title">{tp.processDies}</h2>
+        <ol class="steps" role="list">
+          {tp.steps.map((s, i) => (
+            <li class="step">
+              <span class="step-n tabular" aria-hidden="true">{i + 1}</span>
+              <span>{s}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <section id="dibuat-di" class:list={['block', { 'block-white': isTooling }]} aria-labelledby="dibuat-di-title">
+    <div class="block-frame">
+      <h2 id="dibuat-di-title" class="block-title">{tp.process}</h2>
+      <ul class="made" role="list">
+        {c.processes.map((key) => (
+          <li>
+            <a href={processLinks[key].href} class="made-link">
+              {processLinks[key].label}
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <PageNext lang={lang} links={group.links} current={here} />
+</InnerPage>
+
+<style>
+  .block {
+    scroll-margin-top: 64px;
+    background: var(--color-paper);
+  }
+  .block-white {
+    background: #fff;
+  }
+  .block-frame {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 56px 20px;
+  }
+  .block-title {
+    font-size: clamp(1.625rem, 1.3rem + 1.2vw, 1.875rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .block-body {
+    margin-top: 20px;
+  }
+  .steps {
+    display: grid;
+    gap: 0;
+    margin-top: 24px;
+    max-width: 44em;
+    border-top: 1px solid var(--color-rule);
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 12px;
+    padding-block: 16px;
+    border-bottom: 1px solid var(--color-rule);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  .step-n {
+    font-size: 1.375rem;
+    line-height: 1.15;
+    font-weight: 600;
+    color: var(--color-brand-dark);
+  }
+  .made {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .made-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding-inline: 18px;
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+    background: #fff;
+    font-weight: 600;
+    color: var(--color-ink);
+    transition: border-color 150ms, color 150ms;
+  }
+  .block-white .made-link {
+    background: var(--color-paper);
+  }
+  .made-link svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--color-brand);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .made-link:hover {
+    border-color: var(--color-brand);
+    color: var(--color-brand-dark);
+  }
+  @media (min-width: 1024px) {
+    .block-frame {
+      padding: 80px 32px;
+    }
+  }
+</style>

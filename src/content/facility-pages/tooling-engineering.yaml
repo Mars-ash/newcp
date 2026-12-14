@@ -1,0 +1,85 @@
+ref: 'Tooling & engineering'
+order: 2
+title:
+  id: Tooling & engineering
+  en: Tooling & engineering
+lead:
+  id: Dies, jig dan fixture dirancang dan dibuat di workshop sendiri, jadi perubahan part tidak menunggu pihak luar.
+  en: Dies, jigs and fixtures are designed and built in our own workshop, so a part change never waits on an outside toolmaker.
+summary:
+  id: Desain dies, CNC machining centre, surface grinding, wire cut, milling.
+  en: Die design, CNC machining centres, surface grinding, wire cut, milling.
+sections:
+  - key: engineering
+    title:
+      id: Engineering dan desain dies
+      en: Engineering and die design
+    body:
+      id: Tim engineering merancang dies, jig dan fixture dari gambar teknik atau sampel part pelanggan.
+      en: The engineering team designs dies, jigs and fixtures from the customer's drawing or sample part.
+    photos:
+      - photo: '@assets/images/facilities/engineering.jpg'
+        alt: { id: 'Engineer merancang dies di komputer', en: 'Engineers designing a die on screen' }
+      - photo: '@assets/images/facilities/engineering-2.jpg'
+        alt: { id: 'Ruang engineering', en: 'The engineering office' }
+  - key: cnc
+    title:
+      id: CNC machining centre
+      en: CNC machining centre
+    body:
+      id: Komponen dies dan jig dimesin di dua CNC machining centre.
+      en: Die and jig components are machined on two CNC machining centres.
+    facts:
+      - label: { id: 'Mesin', en: 'Machines' }
+        value: { id: '2', en: '2' }
+      - label: { id: 'Ukuran meja', en: 'Table size' }
+        value: { id: '460 × 1116 mm, 550 × 1020 mm', en: '460 × 1116 mm, 550 × 1020 mm' }
+    photos:
+      - photo: '@assets/images/facilities/cnc-machining.jpg'
+        alt: { id: 'Operator di CNC machining centre', en: 'An operator at a CNC machining centre' }
+      - photo: '@assets/images/facilities/cnc-2.jpg'
+        alt: { id: 'Panel kontrol CNC machining centre', en: 'The control panel of a CNC machining centre' }
+  - key: grinding
+    title:
+      id: Surface grinding
+      en: Surface grinding
+    body:
+      id: Permukaan punch dan die digerinda rata sebelum dies dirakit.
+      en: Punch and die faces are ground flat before a die is assembled.
+    facts:
+      - label: { id: 'Mesin', en: 'Machines' }
+        value: { id: '6', en: '6' }
+      - label: { id: 'Merek', en: 'Makes' }
+        value: { id: 'Mitsui, Kuroda, Proth, Kent, Hitachi, Oku-Roku', en: 'Mitsui, Kuroda, Proth, Kent, Hitachi, Oku-Roku' }
+    photos:
+      - photo: '@assets/images/facilities/surface-grinding.jpg'
+        alt: { id: 'Operator di mesin surface grinding', en: 'An operator at a surface grinder' }
+      - photo: '@assets/images/facilities/surface-grinding-2.jpg'
+        alt: { id: 'Mesin surface grinding', en: 'A surface grinder' }
+  - key: wirecut
+    title:
+      id: Wire cut
+      en: Wire cut
+    body:
+      id: Bentuk punch dan lubang die yang rumit dipotong dengan wire cut.
+      en: Complex punch profiles and die openings are cut by wire EDM.
+    facts:
+      - label: { id: 'Mesin', en: 'Machines' }
+        value: { id: '2 (AG600L, Fanuc)', en: '2 (AG600L, Fanuc)' }
+    photos:
+      - photo: '@assets/images/facilities/wire-cut.jpg'
+        alt: { id: 'Operator di mesin wire cut', en: 'An operator at a wire-cut machine' }
+      - photo: '@assets/images/facilities/wire-cut-2.jpg'
+        alt: { id: 'Mesin wire cut', en: 'A wire-cut machine' }
+  - key: jigs
+    title:
+      id: Jig dan fixture
+      en: Jigs and fixtures
+    body:
+      id: Jig inspeksi dan fixture untuk welding dan tapping dibuat di workshop yang sama dengan dies.
+      en: Inspection jigs and fixtures for welding and tapping are made in the same workshop as the dies.
+    photos:
+      - photo: '@assets/images/facilities/inspection-jig.jpg'
+        alt: { id: 'Jig inspeksi dengan klem', en: 'An inspection jig with toggle clamps' }
+      - photo: '@assets/images/facilities/inspection-jig-2.jpg'
+        alt: { id: 'Jig inspeksi untuk part bracket', en: 'An inspection jig for a bracket' }

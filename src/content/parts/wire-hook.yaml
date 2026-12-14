@@ -1,0 +1,14 @@
+ref: 'Kait kawat'
+order: 6
+category: strip-wire-forming
+name:
+  id: Kait kawat
+  en: Wire hook
+material: 'SWRH 62A'
+thickness: 2.6
+wire: true
+example: true
+photo: '@assets/images/products/wire-hook.jpg'
+alt:
+  id: Kait kawat bentuk S
+  en: S-shaped wire hook

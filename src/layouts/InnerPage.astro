@@ -1,0 +1,66 @@
+---
+/**
+ * Shell for every inner page (Company, Facilities, Products): photo opener, the sticky contents
+ * strip, the page's sections, and the quotation block that ends every page (the target of the
+ * header's "Request a Quotation" button), plus a back-to-top button on phones and tablets.
+ */
+import type { ImageMetadata } from 'astro';
+import ContactCta from '../components/ContactCta.astro';
+import Contents from '../components/inner/Contents.astro';
+import Opener, { type Figure } from '../components/inner/Opener.astro';
+import ToTop from '../components/inner/ToTop.astro';
+import type { Lang } from '../i18n';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  lang: Lang;
+  /** <title>; the page's H1 is `heading`. */
+  title: string;
+  description: string;
+  crumbs: { label: string; href: string }[];
+  heading: string;
+  lead: string;
+  figures?: Figure[];
+  photo?: ImageMetadata;
+  alt?: string;
+  focus?: string;
+  parts?: { photo: ImageMetadata; alt: string }[];
+  toc?: { id: string; label: string }[];
+  /** Added to the quotation email's subject. */
+  topic?: string;
+}
+
+const { lang, title, description, crumbs, heading, lead, figures, photo, alt, focus, parts, toc = [], topic } = Astro.props;
+---
+
+<BaseLayout lang={lang} title={title} description={description}>
+  <Opener lang={lang} crumbs={crumbs} title={heading} lead={lead} figures={figures} photo={photo} alt={alt} focus={focus} parts={parts} />
+  {toc.length > 1 && <Contents lang={lang} items={toc} />}
+  <slot />
+  <ContactCta lang={lang} topic={topic} />
+  <ToTop lang={lang} />
+</BaseLayout>
+
+<script>
+  // Section photos rise and fade in as they enter. They stay visible when motion is reduced,
+  // and when this script never runs (the hiding rule needs the class it sets).
+  if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
+    const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.add('is-in');
+          io.unobserve(e.target);
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px' },
+    );
+    // Anything already on screen is shown at once, so the first paint never loses it.
+    for (const el of items) {
+      if (el.getBoundingClientRect().top < innerHeight) el.classList.add('is-in');
+      else io.observe(el);
+    }
+    document.documentElement.classList.add('reveal-ready');
+  }
+</script>

@@ -6,6 +6,7 @@
  */
 import { getEntry } from 'astro:content';
 import { l, ui, type Lang } from '../i18n';
+import { paths } from '../lib/site-nav';
 
 interface Props {
   lang: Lang;
@@ -30,7 +31,7 @@ const year = new Date().getFullYear();
       {certs.length > 0 && (
         <p class="ftr-certs">
           <span class="sr-only">{t.footer.certificates}: </span>
-          <a href={`/${lang}/#kualitas`}>{certs.join(' · ')}</a>
+          <a href={paths.quality(lang)}>{certs.join(' · ')}</a>
         </p>
       )}
     </div>

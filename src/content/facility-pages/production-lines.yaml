@@ -1,0 +1,108 @@
+ref: 'Lini produksi'
+order: 1
+title:
+  id: Lini produksi
+  en: Production lines
+lead:
+  id: 32 press stamping dari 30 sampai 360 ton, ditambah forming, wire forming, welding, tapping dan lini stang.
+  en: 32 stamping presses from 30 to 360 tonnes, plus forming, wire forming, welding, tapping and a handlebar line.
+summary:
+  id: Stamping progressive, tandem dan manual; forming dan wire forming; welding; tapping; lini stang.
+  en: Progressive, tandem and manual stamping; forming and wire forming; welding; tapping; handlebars.
+sections:
+  - key: progressive
+    title:
+      id: Stamping progressive
+      en: Progressive stamping
+    body:
+      id: Coil baja masuk lewat uncoiler dan feeder ke mesin press. Dies progressive membentuk part langkah demi langkah di sepanjang strip, lalu memotongnya di pos terakhir. Cocok untuk part bervolume besar.
+      en: Steel coil runs through an uncoiler and feeder into the press. The progressive die forms the part step by step along the strip and cuts it off at the last station. Suited to high-volume parts.
+    facts:
+      - label: { id: 'Alur', en: 'Flow' }
+        value: { id: 'Coil → uncoiler → feeder → press → dies progressive', en: 'Coil → uncoiler → feeder → press → progressive die' }
+    photos:
+      - photo: '@assets/images/facilities/material-coil.jpg'
+        alt: { id: 'Coil di uncoiler mengumpan ke mesin press', en: 'Coil on an uncoiler feeding a press' }
+      - photo: '@assets/images/facilities/die-progressive.jpg'
+        alt: { id: 'Dies progressive buatan BMI', en: 'A progressive die made by BMI' }
+  - key: tandem
+    title:
+      id: Stamping tandem dan manual
+      en: Tandem and manual stamping
+    body:
+      id: Untuk part yang lebih besar atau volume yang lebih kecil, setiap proses memakai dies sendiri dan part berpindah dari press ke press.
+      en: For larger parts or smaller volumes, each operation has its own die and the part moves from press to press.
+    photos:
+      - photo: '@assets/images/facilities/stamping-line.jpg'
+        alt: { id: 'Deretan mesin press di lini stamping', en: 'A row of presses on the stamping line' }
+      - photo: '@assets/images/facilities/die-lower.jpg'
+        alt: { id: 'Dies bagian bawah dengan part hasil potong', en: 'A lower die with cut parts' }
+  - key: forming
+    title:
+      id: Forming dan CNC forming
+      en: Forming and CNC forming
+    body:
+      id: Mesin forming dan CNC forming membuat klip, clamp, pegas dan part strip lain dari pita baja, dalam satu proses.
+      en: Forming and CNC forming machines make clips, clamps, springs and other strip parts from steel strip in a single process.
+    facts:
+      - label: { id: 'Mesin', en: 'Machines' }
+        value: { id: '12', en: '12' }
+    photos:
+      - photo: '@assets/images/facilities/cnc-forming.jpg'
+        alt: { id: 'Mesin CNC forming', en: 'A CNC forming machine' }
+      - photo: '@assets/images/facilities/forming-hall.jpg'
+        alt: { id: 'Area forming dengan deretan mesin', en: 'The forming area with its row of machines' }
+  - key: wire
+    title:
+      id: Wire forming
+      en: Wire forming
+    body:
+      id: Kawat dibentuk menjadi kait, ring, klip dan pegas di lini wire forming.
+      en: Wire is formed into hooks, rings, clips and springs on the wire-forming line.
+    photos:
+      - photo: '@assets/images/facilities/wire-forming.jpg'
+        alt: { id: 'Mesin wire forming dengan lengan pembentuk', en: 'A wire-forming machine with its forming arms' }
+      - photo: '@assets/images/facilities/wire-forming-2.jpg'
+        alt: { id: 'Mesin wire forming dan panel kontrol', en: 'A wire-forming machine and its control panel' }
+  - key: welding
+    title:
+      id: Welding
+      en: Welding
+    body:
+      id: Part hasil stamping dilas menjadi sub-assy dengan MIG, TIG dan spot welding, secara manual maupun dengan robot.
+      en: Stamped parts are welded into sub-assemblies with MIG, TIG and spot welding, both manual and robotic.
+    photos:
+      - photo: '@assets/images/facilities/welding-robot.jpg'
+        alt: { id: 'Sel robot las MIG dengan meja putar', en: 'A MIG robot cell with a turntable' }
+      - photo: '@assets/images/facilities/tig-robot.jpg'
+        alt: { id: 'Robot las TIG', en: 'A TIG welding robot' }
+      - photo: '@assets/images/facilities/spot-welding.jpg'
+        alt: { id: 'Mesin spot welding', en: 'A spot-welding machine' }
+      - photo: '@assets/images/facilities/mig-manual.jpg'
+        alt: { id: 'Operator mengelas MIG secara manual', en: 'Operators MIG welding by hand' }
+  - key: tapping
+    title:
+      id: Tapping
+      en: Tapping
+    body:
+      id: Ulir dibuat langsung pada part hasil stamping, dengan jig yang menahan part di posisi yang sama setiap kali.
+      en: Threads are cut straight into stamped parts, with jigs that hold each part in the same position every time.
+    facts:
+      - label: { id: 'Mesin', en: 'Machines' }
+        value: { id: '9', en: '9' }
+    photos:
+      - photo: '@assets/images/facilities/tapping.jpg'
+        alt: { id: 'Mesin tapping dengan part di bak', en: 'A tapping machine with parts in a bin' }
+      - photo: '@assets/images/facilities/tapping-jig.jpg'
+        alt: { id: 'Jig tapping menahan part', en: 'A tapping jig holding a part' }
+  - key: handlebar
+    title:
+      id: Lini stang
+      en: Handlebar line
+    body:
+      id: Stang kendaraan dibuat di lini sendiri.
+      en: Vehicle handlebars are made on their own line.
+    facts:
+      - label: { id: 'Mesin', en: 'Machines' }
+        value: { id: '6', en: '6' }
+    photos: []

@@ -1,0 +1,166 @@
+---
+/**
+ * The contents strip under the opener. It sticks to the top while the page is read, and its green
+ * underline slides to the section in view (the page's one signature interaction). On narrow screens
+ * the strip scrolls sideways and keeps the current item in view. Without JavaScript it is a plain
+ * row of links.
+ */
+import { ui, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+  items: { id: string; label: string }[];
+}
+
+const { lang, items } = Astro.props;
+---
+
+<nav class="toc" aria-label={ui[lang].onThisPage} data-toc>
+  <div class="toc-scroll">
+    <ol class="toc-list">
+      {items.map((x) => (
+        <li>
+          <a href={`#${x.id}`} class="toc-link" data-target={x.id} data-label={x.label}>{x.label}</a>
+        </li>
+      ))}
+    </ol>
+    <span class="toc-bar" aria-hidden="true"></span>
+  </div>
+</nav>
+
+<style>
+  .toc {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: #fff;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .toc-scroll {
+    position: relative;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .toc-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .toc-list {
+    display: flex;
+    width: max-content;
+  }
+  /* The current item turns bold; each link reserves its bold width (the hidden ::after),
+     so the items never shift and the underline lands on still targets. */
+  .toc-link {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 56px;
+    padding-inline: 12px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-muted);
+    white-space: nowrap;
+    transition: color 150ms;
+  }
+  .toc-link::after {
+    content: attr(data-label);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 600;
+    user-select: none;
+    pointer-events: none;
+  }
+  .toc-link:hover,
+  .toc-link[aria-current='true'] {
+    color: var(--color-ink);
+  }
+  .toc-link[aria-current='true'] {
+    font-weight: 600;
+  }
+  .toc-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    height: 2px;
+    background: var(--color-brand);
+    transform-origin: 0 0;
+    opacity: 0;
+    transition:
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 150ms;
+  }
+  .toc-bar.is-on {
+    opacity: 1;
+  }
+  @media (min-width: 1024px) {
+    .toc-scroll {
+      padding-inline: 20px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .toc-bar {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // Scroll-spy: the current section is the last one whose top has passed 35% of the screen.
+  for (const toc of document.querySelectorAll<HTMLElement>('[data-toc]')) {
+    const scroller = toc.querySelector<HTMLElement>('.toc-scroll')!;
+    const bar = toc.querySelector<HTMLElement>('.toc-bar')!;
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('.toc-link')];
+    const targets = links.map((a) => document.getElementById(a.dataset.target!));
+    let current = -1;
+
+    const place = (i: number) => {
+      if (i < 0) {
+        bar.classList.remove('is-on');
+        return;
+      }
+      const a = links[i];
+      // Underline the text, not the padding.
+      const inset = parseFloat(getComputedStyle(a).paddingLeft);
+      bar.style.transform = `translateX(${a.offsetLeft + inset}px) scaleX(${a.offsetWidth - inset * 2})`;
+      bar.classList.add('is-on');
+    };
+
+    const update = () => {
+      const line = innerHeight * 0.35;
+      let next = -1;
+      targets.forEach((el, i) => {
+        if (el && el.getBoundingClientRect().top <= line) next = i;
+      });
+      if (next === current) return;
+      if (current >= 0) links[current].removeAttribute('aria-current');
+      current = next;
+      if (next >= 0) {
+        links[next].setAttribute('aria-current', 'true');
+        // Keep the current item visible in a strip that scrolls sideways (never moves the page).
+        const a = links[next];
+        const left = a.offsetLeft - scroller.clientWidth / 2 + a.offsetWidth / 2;
+        scroller.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
+      place(next);
+    };
+
+    let queued = false;
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        update();
+      });
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', () => place(current));
+    document.fonts?.ready.then(() => place(current));
+    update();
+  }
+</script>

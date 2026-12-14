@@ -1,0 +1,14 @@
+ref: 'Clip hanger'
+order: 4
+category: strip-wire-forming
+name:
+  id: Clip hanger
+  en: Clip hanger
+material: 'SUS301'
+thickness: 0.4
+wire: false
+example: true
+photo: '@assets/images/products/clip-hanger.jpg'
+alt:
+  id: Beberapa clip hanger
+  en: Several clip hangers

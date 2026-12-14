@@ -1,0 +1,14 @@
+ref: 'Cone cover'
+order: 1
+category: automotive
+name:
+  id: Cone cover
+  en: Cone cover
+material: 'SUS409L'
+thickness: 1.5
+wire: false
+example: true
+photo: '@assets/images/products/cone-cover.png'
+alt:
+  id: Cone cover knalpot dari baja tahan karat
+  en: Stainless exhaust cone cover

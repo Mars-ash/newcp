@@ -1,0 +1,186 @@
+---
+/**
+ * One reading section: photos on one side, the text and its facts on the other, alternating sides
+ * down the page. Without photos the text takes a single reading column. Extra content (tables,
+ * lists) goes in the default slot, under the body text.
+ * Photos rise 12px and fade in on entry; they are visible by default and only hidden once the
+ * reveal script has run (see InnerPage).
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  id: string;
+  title: string;
+  /** One paragraph, or several. */
+  body?: string | string[];
+  facts?: { label: string; value: string }[];
+  photos?: { photo: ImageMetadata; alt: string }[];
+  /** Photos on the right instead of the left. */
+  flip?: boolean;
+  /** Paper (default) or white ground, to separate neighbouring sections. */
+  ground?: 'paper' | 'white';
+}
+
+const { id, title, body, facts = [], photos = [], flip = false, ground = 'paper' } = Astro.props;
+const [lead, ...rest] = photos;
+const paragraphs = body === undefined ? [] : Array.isArray(body) ? body : [body];
+---
+
+<section id={id} class:list={['sec', `sec-${ground}`, { 'sec-flip': flip, 'sec-text-only': !lead }]} aria-labelledby={`${id}-title`}>
+  <div class="sec-frame">
+    {lead && (
+      <div class="sec-media" data-reveal>
+        <Image
+          src={lead.photo}
+          alt={lead.alt}
+          widths={[480, 720, 960, 1280].filter((w) => w <= lead.photo.width * 1.25)}
+          sizes="(min-width: 1024px) 600px, 100vw"
+          class="sec-photo"
+        />
+        {rest.length > 0 && (
+          <ul class="sec-thumbs" role="list">
+            {rest.map((p) => (
+              <li>
+                <Image src={p.photo} alt={p.alt} widths={[240, 480]} sizes="(min-width: 1024px) 200px, 33vw" class="sec-thumb" />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    )}
+
+    <div class="sec-text">
+      <h2 id={`${id}-title`} class="sec-title">{title}</h2>
+      {paragraphs.map((p) => <p class="sec-body">{p}</p>)}
+      {facts.length > 0 && (
+        <dl class="sec-facts">
+          {facts.map((f) => (
+            <div class="sec-fact">
+              <dt>{f.label}</dt>
+              <dd class="tabular">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .sec {
+    scroll-margin-top: 64px;
+  }
+  .sec-paper {
+    background: var(--color-paper);
+  }
+  .sec-white {
+    background: #fff;
+  }
+  .sec-frame {
+    display: grid;
+    gap: 28px;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 56px 20px;
+  }
+  .sec-media {
+    display: grid;
+    gap: 8px;
+  }
+  .sec-photo,
+  .sec-thumb {
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+    object-fit: cover;
+    background: var(--color-rule);
+  }
+  .sec-photo {
+    aspect-ratio: 4 / 3;
+  }
+  .sec-thumbs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .sec-thumb {
+    aspect-ratio: 4 / 3;
+  }
+  .sec-title {
+    font-size: clamp(1.625rem, 1.3rem + 1.2vw, 1.875rem);
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .sec-body {
+    margin-top: 14px;
+    max-width: 38em;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: #2a2f2c;
+    text-wrap: pretty;
+  }
+  .sec-facts {
+    margin-top: 24px;
+    border-top: 1px solid var(--color-rule);
+  }
+  .sec-fact {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 16px;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--color-rule);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .sec-fact dt {
+    color: var(--color-muted);
+  }
+  .sec-fact dd {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  /* a text-only section keeps the page's left edge and a reading measure */
+  .sec-text-only .sec-text {
+    max-width: 44em;
+  }
+
+  @media (min-width: 1024px) {
+    .sec-frame {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 64px;
+      padding: 80px 32px;
+    }
+    .sec-flip .sec-media {
+      order: 2;
+    }
+    .sec-text {
+      padding-top: 8px;
+    }
+    .sec-text-only .sec-frame {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  :global(html.reveal-ready) [data-reveal]:not(.is-in) {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  [data-reveal] {
+    transition:
+      opacity 500ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  /* buyers print supplier pages: never print an empty photo well */
+  @media print {
+    :global(html.reveal-ready) [data-reveal]:not(.is-in) {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+</style>

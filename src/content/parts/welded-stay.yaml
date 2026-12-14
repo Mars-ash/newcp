@@ -1,0 +1,14 @@
+ref: 'Stay assy'
+order: 4
+category: sub-assy
+name:
+  id: Stay assy
+  en: Stay assembly
+material: 'SPHC'
+thickness: 2.0
+wire: false
+example: true
+photo: '@assets/images/products/welded-stay.jpg'
+alt:
+  id: Stay dengan dua band yang dilas
+  en: Stay with two welded bands

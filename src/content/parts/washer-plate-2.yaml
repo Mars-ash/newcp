@@ -1,0 +1,14 @@
+ref: 'Ring plate'
+order: 9
+category: automotive
+name:
+  id: Ring plate
+  en: Ring plate
+material: 'SPCC'
+thickness: 1.2
+wire: false
+example: true
+photo: '@assets/images/products/washer-plate-2.png'
+alt:
+  id: Ring plate dengan sirip dalam
+  en: Ring plate with inner tabs

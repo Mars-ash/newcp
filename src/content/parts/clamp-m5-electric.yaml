@@ -1,0 +1,14 @@
+ref: 'Clamp M5 elektrik'
+order: 1
+category: electrical
+name:
+  id: Clamp M5 elektrik
+  en: Clamp M5, electrical
+material: 'SPCC'
+thickness: 1.0
+wire: false
+example: true
+photo: '@assets/images/products/clamp-m5-electric.jpg'
+alt:
+  id: Dua clamp M5 kotak
+  en: Two square M5 clamps

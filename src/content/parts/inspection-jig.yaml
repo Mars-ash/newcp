@@ -1,0 +1,10 @@
+ref: 'Jig inspeksi'
+order: 4
+category: dies-jigs-fixtures
+name:
+  id: Jig inspeksi
+  en: Inspection jig
+photo: '@assets/images/products/inspection-jig.jpg'
+alt:
+  id: Jig inspeksi dengan klem
+  en: Inspection jig with toggle clamps

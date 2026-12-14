@@ -1,0 +1,287 @@
+---
+/**
+ * F2 Strip to part (PRD §7.7, §8.2). The progressive-die strip from the company profile (PDF p9)
+ * runs left to right; as the page scrolls, a frame steps along its nine pitches (the step number
+ * counts with it) and the strip slides so the frame stays in view on narrow screens. At the end
+ * the finished part appears beside the strip.
+ * Reduced motion and no JavaScript: the whole strip with every step marked, and the part.
+ * The pitch positions are measured from the photo (97 px pitch on a 924 px strip).
+ */
+import { Image } from 'astro:assets';
+import strip from '@assets/images/facilities/die-strip.jpg';
+import part from '@assets/images/products/bracket-progressive.png';
+import { ui, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+  id: string;
+}
+
+const { lang, id } = Astro.props;
+const t = ui[lang].pages.facilities;
+const PITCH = 97 / 924;
+const centers = [94, 191, 288, 385, 482, 579, 676, 773, 870].map((x) => x / 924);
+---
+
+<section id={id} class="strip" aria-labelledby={`${id}-title`} data-strip>
+  <div class="strip-runway">
+    <div class="strip-stage">
+      <div class="strip-frame">
+        <div class="strip-text">
+          <h2 id={`${id}-title`} class="strip-title">{t.strip}</h2>
+          <p class="strip-body">{t.stripBody}</p>
+          <p class="strip-step" aria-hidden="true">
+            {t.station} <span class="tabular" data-step>1</span><span class="strip-of tabular"> / {centers.length}</span>
+          </p>
+        </div>
+
+        <div class="strip-view">
+          <div class="strip-track" style={`--pitch: ${PITCH}`}>
+            <Image
+              src={strip}
+              alt={lang === 'id' ? 'Strip baja dari dies progressive, part terbentuk bertahap dari kiri ke kanan' : 'A steel strip from a progressive die, the part forming step by step from left to right'}
+              widths={[924]}
+              class="strip-img"
+            />
+            {centers.map((c, i) => (
+              <span class="strip-mark" style={`--x: ${c}`} aria-hidden="true">
+                <span class="strip-mark-n tabular">{i + 1}</span>
+              </span>
+            ))}
+            <span class="strip-focus" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <figure class="strip-part">
+          <Image src={part} alt={lang === 'id' ? 'Bracket yang sudah jadi dari strip ini' : 'The finished bracket from this strip'} widths={[240, 400]} sizes="200px" class="strip-part-img" />
+          <figcaption>{t.finished}</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .strip {
+    scroll-margin-top: 56px;
+    background: var(--color-graphite);
+    color: var(--color-paper);
+  }
+  /* Phones: top-aligned, so the title is in view as the scene enters. Wide screens centre the
+     held stage. */
+  .strip-stage {
+    display: flex;
+    align-items: flex-start;
+  }
+  .strip-frame {
+    display: grid;
+    gap: 28px;
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 56px 20px;
+  }
+  .strip-title {
+    font-size: clamp(1.625rem, 1.3rem + 1.2vw, 1.875rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .strip-body {
+    margin-top: 12px;
+    max-width: 36em;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--color-steel);
+  }
+  .strip-step {
+    display: none;
+    margin-top: 16px;
+    font-size: 0.9375rem;
+    color: var(--color-steel);
+  }
+  .strip-step [data-step] {
+    font-size: 2.125rem;
+    font-weight: 600;
+    color: var(--color-paper);
+    margin-left: 6px;
+  }
+  /* without motion a narrow screen scrolls the strip sideways */
+  .strip-view {
+    overflow-x: auto;
+    border-radius: 4px;
+  }
+  .strip-track {
+    position: relative;
+    /* a phone shows the strip at a readable height and slides it; wide screens show it whole */
+    width: max(100%, 760px);
+  }
+  .strip-img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .strip-mark {
+    position: absolute;
+    top: 100%;
+    left: calc(var(--x) * 100%);
+    translate: -50% 0;
+    padding-top: 8px;
+  }
+  .strip-mark-n {
+    font-size: 0.8125rem;
+    color: var(--color-steel);
+  }
+  .strip-view {
+    padding-bottom: 28px;
+  }
+  .strip-focus {
+    display: none;
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    left: 0;
+    width: calc(var(--pitch) * 100%);
+    border: 2px solid var(--color-amber);
+    border-radius: 4px;
+    box-shadow: 0 0 0 100vmax rgb(10 15 13 / 0.45);
+    pointer-events: none;
+  }
+  .strip-part {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .strip-part-img {
+    width: 120px;
+    height: auto;
+    filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.45));
+  }
+  .strip-part figcaption {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  @media (min-width: 1024px) {
+    .strip-stage {
+      align-items: center;
+    }
+    .strip-frame {
+      grid-template-columns: minmax(0, 1fr) 200px;
+      column-gap: 48px;
+      padding: 72px 32px;
+    }
+    .strip-text {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .strip-view {
+      grid-column: 1 / -1;
+    }
+    .strip-part {
+      grid-column: 2;
+      grid-row: 1;
+      flex-direction: column;
+      align-items: flex-start;
+      align-self: end;
+    }
+    .strip-part-img {
+      width: 160px;
+    }
+  }
+
+  /* Motion: the frame steps along the strip while the stage is held. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .strip-runway {
+      height: 220svh;
+    }
+    :global(html.js) .strip-stage {
+      position: sticky;
+      top: 56px;
+      min-height: calc(100svh - 56px);
+    }
+    :global(html.js) .strip-focus,
+    :global(html.js) .strip-step {
+      display: block;
+    }
+    :global(html.js) .strip-view {
+      overflow: hidden;
+    }
+    :global(html.js) .strip[data-live] .strip-track,
+    :global(html.js) .strip[data-live] .strip-focus {
+      will-change: transform;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, liveWhenNear, MOTION } from '../../lib/motion/gsap';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-strip]')) {
+    const runway = root.querySelector<HTMLElement>('.strip-runway')!;
+    const view = root.querySelector<HTMLElement>('.strip-view')!;
+    const track = root.querySelector<HTMLElement>('.strip-track')!;
+    const focus = root.querySelector<HTMLElement>('.strip-focus')!;
+    const marks = [...root.querySelectorAll<HTMLElement>('.strip-mark')];
+    const stepOut = root.querySelector<HTMLElement>('[data-step]')!;
+    const part = root.querySelector<HTMLElement>('.strip-part')!;
+    const centers = marks.map((m) => Number(m.style.getPropertyValue('--x')));
+    const pitch = Number(track.style.getPropertyValue('--pitch'));
+
+    const mm = gsap.matchMedia();
+    mm.add(MOTION, () => {
+      const stopLive = liveWhenNear(root);
+      let shown = 0;
+      const last = centers.length - 1;
+      const expoOut = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
+      const render = (p: number) => {
+        // p 0..0.85 walks the frame from the first step to the last; the rest shows the part.
+        // Each step's share of the scroll holds the frame on that step, then moves it to the next
+        // in the last 30%, so the frame always rests on one step and the counter names it.
+        const walk = Math.min(1, p / 0.85);
+        const seg = walk * last;
+        const i = Math.min(last - 1, Math.floor(seg));
+        const local = seg - i;
+        const move = local < 0.7 ? 0 : expoOut((local - 0.7) / 0.3);
+        const x = centers[i] + (centers[i + 1] - centers[i]) * move;
+        const w = track.offsetWidth;
+        const vw = view.clientWidth;
+        focus.style.transform = `translateX(${(x - pitch / 2) * w}px)`;
+        // keep the frame in view when the strip is wider than its window
+        const shift = Math.min(0, Math.max(vw - w, vw / 2 - x * w));
+        track.style.transform = `translateX(${shift}px)`;
+        const step = move >= 0.5 ? i + 2 : i + 1;
+        if (step !== shown) {
+          stepOut.textContent = String((shown = step));
+          marks.forEach((m, i) => m.classList.toggle('is-on', i + 1 === step));
+        }
+        part.style.opacity = String(Math.min(1, Math.max(0.25, (p - 0.8) / 0.15)));
+      };
+      // A proxy tween, so the scrub's smoothing reaches render().
+      const proxy = { p: 0 };
+      const st = gsap.timeline({
+        scrollTrigger: {
+          trigger: runway,
+          start: 'top top+=56',
+          end: 'bottom bottom',
+          scrub: matchMedia('(pointer: coarse)').matches ? 1 : 0.6,
+          onRefresh: () => render(proxy.p),
+        },
+      });
+      st.to(proxy, { p: 1, ease: 'none', duration: 1, onUpdate: () => render(proxy.p) });
+      render(0);
+      return () => {
+        st.scrollTrigger?.kill();
+        st.kill();
+        gsap.set([focus, track, part], { clearProps: 'all' });
+        stopLive();
+      };
+    });
+  }
+</script>
+
+<style>
+  .strip-mark.is-on .strip-mark-n {
+    color: var(--color-amber);
+    font-weight: 600;
+  }
+</style>

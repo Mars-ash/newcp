@@ -1,0 +1,14 @@
+ref: 'Bracket'
+order: 7
+category: automotive
+name:
+  id: Bracket
+  en: Bracket
+material: 'SPHC'
+thickness: 2.0
+wire: false
+example: true
+photo: '@assets/images/products/bracket-seat-2.jpg'
+alt:
+  id: Dua bracket dengan dua lubang
+  en: Two brackets with two holes

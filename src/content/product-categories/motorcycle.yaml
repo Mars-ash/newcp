@@ -1,0 +1,7 @@
+ref: 'Komponen sepeda motor'
+order: 2
+name: { id: 'Komponen sepeda motor', en: 'Motorcycle parts' }
+intro:
+  id: Stay, band dan bracket untuk knalpot dan rangka sepeda motor, ditambah stang dari lini stang sendiri.
+  en: Stays, bands and brackets for motorcycle exhausts and frames, plus handlebars from our own handlebar line.
+processes: [stamping, welding]

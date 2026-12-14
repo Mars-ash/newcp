@@ -1,0 +1,10 @@
+ref: 'Dies progressive'
+order: 1
+category: dies-jigs-fixtures
+name:
+  id: Dies progressive
+  en: Progressive die
+photo: '@assets/images/products/die-progressive.jpg'
+alt:
+  id: Dies progressive
+  en: A progressive die

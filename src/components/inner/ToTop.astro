@@ -1,0 +1,149 @@
+---
+/**
+ * Back-to-top button for the long inner pages, on phones and tablets only (below 1024px): there the
+ * header does not follow the reader down, so the menu and the quotation button are a long scroll
+ * away. Wide screens have the sticky contents strip and the Home key, so the button stays hidden.
+ * Behaves like Home's page bar: it shows once the reader is two screens down and scrolls back up,
+ * slides away while they read forward, and stays away once the quotation block is on screen.
+ * Keyboard focus on it keeps it shown. Without JS it never shows.
+ */
+import { ui, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<button type="button" class="totop" data-totop aria-label={ui[lang].nav.toTop}>
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+</button>
+
+<style>
+  .totop {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgb(245 243 238 / 0.24);
+    border-radius: 50%;
+    background: var(--color-graphite);
+    color: var(--color-paper);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition:
+      opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 240ms;
+  }
+  .totop.is-on {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s;
+  }
+  .totop svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (hover: hover) {
+    .totop:hover {
+      background: var(--color-brand);
+      border-color: var(--color-brand);
+    }
+  }
+  @media (min-width: 1024px) {
+    .totop {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .totop,
+    .totop.is-on {
+      transform: none;
+      transition: none;
+    }
+  }
+  @media print {
+    .totop {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-totop]');
+  const narrow = matchMedia('(max-width: 1023.98px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (button) {
+    let lastY = scrollY;
+    let contactOnScreen = false;
+    let queued = false;
+
+    const set = (on: boolean) => {
+      // never hide it from under the keyboard
+      if (!on && document.activeElement === button) return;
+      button.classList.toggle('is-on', on);
+    };
+
+    const update = () => {
+      queued = false;
+      const y = scrollY;
+      const delta = y - lastY;
+      if (Math.abs(delta) < 6) return; // ignore jitter and tiny touch moves
+      lastY = y;
+      if (!narrow.matches || contactOnScreen || y < innerHeight * 2) set(false);
+      else set(delta < 0);
+    };
+
+    addEventListener(
+      'scroll',
+      () => {
+        if (!queued) {
+          queued = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+
+    const contact = document.getElementById('kontak');
+    if (contact && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        contactOnScreen = entry.isIntersecting;
+        if (contactOnScreen) set(false);
+      }).observe(contact);
+    }
+
+    button.addEventListener('blur', () => {
+      if (scrollY < innerHeight * 2) button.classList.remove('is-on');
+    });
+
+    button.addEventListener('click', () => {
+      scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' });
+      // Move focus to the page title, so keyboard and screen-reader users land at the top too.
+      const title = document.getElementById('page-title');
+      if (title) {
+        title.setAttribute('tabindex', '-1');
+        title.focus({ preventScroll: true });
+      }
+      button.classList.remove('is-on');
+    });
+  }
+</script>

@@ -1,0 +1,14 @@
+ref: 'Bracket'
+order: 6
+category: automotive
+name:
+  id: Bracket
+  en: Bracket
+material: 'SPHC'
+thickness: 2.3
+wire: false
+example: true
+photo: '@assets/images/products/bracket-seat-4.png'
+alt:
+  id: Bracket bentuk U ganda
+  en: Double U bracket

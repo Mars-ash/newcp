@@ -1,0 +1,14 @@
+ref: 'Klip kawat'
+order: 5
+category: strip-wire-forming
+name:
+  id: Klip kawat
+  en: Wire clip
+material: 'SWRH 62A'
+thickness: 2.0
+wire: true
+example: true
+photo: '@assets/images/products/wire-clip-ring.jpg'
+alt:
+  id: Klip kawat bentuk ring
+  en: Ring-shaped wire clip

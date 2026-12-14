@@ -1,0 +1,10 @@
+ref: 'Dies, bagian bawah'
+order: 3
+category: dies-jigs-fixtures
+name:
+  id: Dies, bagian bawah
+  en: Die, lower half
+photo: '@assets/images/products/die-lower.jpg'
+alt:
+  id: Bagian bawah dies dengan part hasil potong
+  en: Lower half of a die with cut parts

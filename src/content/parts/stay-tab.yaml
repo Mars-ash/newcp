@@ -1,0 +1,14 @@
+ref: 'Stay'
+order: 2
+category: motorcycle
+name:
+  id: Stay
+  en: Stay
+material: 'SPHC'
+thickness: 2.0
+wire: false
+example: true
+photo: '@assets/images/products/stay-tab.png'
+alt:
+  id: Stay dengan tab dan lubang
+  en: Stay with a tab and hole

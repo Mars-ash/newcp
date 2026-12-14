@@ -1,0 +1,114 @@
+---
+/** A machine table: name, detail, count, and a total row computed from the rows. */
+import { ui, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+  caption: string;
+  rows: { name: string; detail?: string; count?: number; href?: string }[];
+  total?: boolean;
+}
+
+const { lang, caption, rows, total = true } = Astro.props;
+const t = ui[lang].pages.facilities;
+const counted = rows.every((r) => typeof r.count === 'number');
+const sum = rows.reduce((n, r) => n + (r.count ?? 0), 0);
+---
+
+<table class="mt">
+  <caption>{caption}</caption>
+  <thead>
+    <tr>
+      <th scope="col">{t.machine}</th>
+      {counted && <th scope="col" class="mt-num">{t.count}</th>}
+    </tr>
+  </thead>
+  <tbody>
+    {rows.map((r) => (
+      <tr>
+        <th scope="row">
+          {r.href ? <a href={r.href}>{r.name}</a> : r.name}
+          {r.detail && <span class="mt-detail">{r.detail}</span>}
+        </th>
+        {counted && <td class="mt-num tabular">{r.count}</td>}
+      </tr>
+    ))}
+  </tbody>
+  {counted && total && rows.length > 1 && (
+    <tfoot>
+      <tr>
+        <th scope="row">{t.total}</th>
+        <td class="mt-num tabular">{sum}</td>
+      </tr>
+    </tfoot>
+  )}
+</table>
+
+<style>
+  .mt {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  caption {
+    padding-bottom: 10px;
+    text-align: left;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  thead th {
+    padding: 8px 0;
+    border-top: 2px solid var(--color-brand);
+    border-bottom: 1px solid var(--color-rule);
+    text-align: left;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+  tbody th,
+  tbody td {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-rule);
+    vertical-align: top;
+  }
+  tbody th {
+    padding-right: 16px;
+    text-align: left;
+    font-weight: 500;
+  }
+  tbody th a {
+    color: var(--color-brand-dark);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  tbody th a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .mt-detail {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+  .mt-num {
+    width: 5rem;
+    text-align: right;
+    font-weight: 600;
+  }
+  thead .mt-num {
+    font-weight: 600;
+  }
+  tfoot th,
+  tfoot td {
+    padding: 12px 0;
+    text-align: left;
+    font-weight: 700;
+  }
+  tfoot .mt-num {
+    text-align: right;
+  }
+</style>

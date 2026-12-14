@@ -1,0 +1,247 @@
+---
+/**
+ * Company › Quality Policy & Certifications (PRD §7.4). The certificates are the same entries
+ * Home's quality scene shows (homeScenes.quality.badges), so the two pages cannot disagree.
+ * The SNI certificate shows no product scope.
+ */
+import { getEntry } from 'astro:content';
+import measuringArm from '@assets/images/quality/measuring-arm.jpg';
+import PageNext from '../../../components/inner/PageNext.astro';
+import Section from '../../../components/inner/Section.astro';
+import { l, langPaths, langTag, ui, type Lang } from '../../../i18n';
+import InnerPage from '../../../layouts/InnerPage.astro';
+import { isoDate, longDate } from '../../../lib/format';
+import { getNav, paths } from '../../../lib/site-nav';
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const t = ui[lang];
+const tq = t.pages.quality;
+const [policy, home, site, nav] = await Promise.all([
+  getEntry('qualityPolicy', 'quality-policy'),
+  getEntry('homeScenes', 'home-scenes'),
+  getEntry('site', 'site'),
+  getNav(lang),
+]);
+if (!policy || !home || !site) throw new Error('quality-policy.yaml, home-scenes.yaml or site.yaml is missing');
+const p = policy.data;
+const badges = home.data.quality.badges;
+const monthYear = new Intl.DateTimeFormat(langTag[lang], { month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+const iso = badges.find((b) => b.name.startsWith('ISO'));
+const figures = [
+  ...(iso?.since ? [{ value: String(iso.since), label: lang === 'id' ? 'Bersertifikat ISO 9001 sejak' : 'ISO 9001 certified since' }] : []),
+  ...badges
+    .filter((b) => b.validUntil)
+    .map((b) => ({ value: monthYear.format(b.validUntil!), label: `${b.name}, ${tq.validUntil.toLowerCase()}` })),
+];
+// One comparison table: certificates across, the same facts down. A row shows only if any certificate has it.
+type Badge = (typeof badges)[number];
+const certRows: { label: string; mono: boolean; cell: (b: Badge) => string | null | undefined; date?: (b: Badge) => string | undefined }[] = [
+  { label: tq.issuer, mono: false, cell: (b: Badge) => b.issuer },
+  { label: tq.number, mono: true, cell: (b: Badge) => b.number },
+  { label: tq.since, mono: false, cell: (b: Badge) => (b.since ? String(b.since) : undefined) },
+  {
+    label: tq.validUntil,
+    mono: false,
+    cell: (b: Badge) => (b.validUntil ? longDate(b.validUntil, lang) : undefined),
+    date: (b: Badge) => (b.validUntil ? isoDate(b.validUntil) : undefined),
+  },
+];
+const shownRows = certRows.filter((row) => badges.some((b) => row.cell(b)));
+const toc = [
+  { id: 'kebijakan', label: tq.policy },
+  { id: 'sertifikat', label: tq.certificates },
+];
+const group = nav.find((g) => g.key === 'company')!;
+---
+
+<InnerPage
+  lang={lang}
+  title={`${l(p.title, lang)} · ${site.data.name}`}
+  description={l(p.lead, lang)}
+  crumbs={[
+    { label: t.nav.company, href: paths.company(lang) },
+    { label: l(p.title, lang), href: paths.quality(lang) },
+  ]}
+  heading={l(p.title, lang)}
+  lead={l(p.lead, lang)}
+  figures={figures}
+  photo={measuringArm}
+  alt={lang === 'id' ? 'Lengan ukur Hexagon memeriksa part' : 'A Hexagon measuring arm checking a part'}
+  focus="50% 35%"
+  toc={toc}
+>
+  <Section id="kebijakan" title={tq.policy}>
+    <ol class="policy" role="list">
+      {p.points.map((point, i) => (
+        <li class="policy-item">
+          <span class="policy-n tabular" aria-hidden="true">{i + 1}</span>
+          <p>{l(point, lang)}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="policy-sign">{site.data.name}</p>
+  </Section>
+
+  <section id="sertifikat" class="certs" aria-labelledby="sertifikat-title">
+    <div class="certs-frame">
+      <h2 id="sertifikat-title" class="certs-title">{tq.certificates}</h2>
+      <table class="cert-table">
+        <caption class="sr-only">{tq.certificates}</caption>
+        <thead>
+          <tr>
+            <td></td>
+            {badges.map((b) => <th scope="col">{b.name}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {shownRows.map((row) => (
+            <tr>
+              <th scope="row">{row.label}</th>
+              {badges.map((b) => (
+                <td class:list={{ mono: row.mono }}>
+                  {row.date?.(b) ? <time datetime={row.date(b)}>{row.cell(b)}</time> : (row.cell(b) ?? '—')}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {badges.filter((b) => b.scope?.[lang]).map((b) => (
+        <p class="cert-scope">
+          <span class="cert-scope-label">{tq.scope} {b.name}</span>
+          {b.scope![lang]}
+        </p>
+      ))}
+      <a href={paths.facility(lang, 'quality-control')} class="certs-link">{tq.measuringLink}</a>
+    </div>
+  </section>
+
+  <PageNext lang={lang} links={group.links} current={paths.quality(lang)} />
+</InnerPage>
+
+<style>
+  .policy {
+    display: grid;
+    margin-top: 24px;
+    border-top: 1px solid var(--color-rule);
+  }
+  .policy-item {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 12px;
+    padding-block: 18px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .policy-n {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    font-weight: 600;
+    color: var(--color-brand-dark);
+  }
+  .policy-item p {
+    max-width: 38em;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  .policy-sign {
+    margin-top: 20px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+
+  .certs {
+    scroll-margin-top: 64px;
+    background: #fff;
+  }
+  .certs-frame {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 56px 20px 64px;
+  }
+  .certs-title {
+    font-size: clamp(1.625rem, 1.3rem + 1.2vw, 1.875rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .cert-table {
+    width: 100%;
+    max-width: 60rem;
+    margin-top: 28px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .cert-table thead th {
+    padding: 0 12px 12px 0;
+    border-bottom: 2px solid var(--color-brand);
+    text-align: left;
+    font-size: clamp(1.0625rem, 0.8rem + 1.2vw, 1.75rem);
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    vertical-align: bottom;
+  }
+  .cert-table thead td {
+    width: 28%;
+    border-bottom: 2px solid var(--color-brand);
+  }
+  .cert-table tbody th,
+  .cert-table tbody td {
+    padding: 12px 12px 12px 0;
+    border-bottom: 1px solid var(--color-rule);
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .cert-table tbody th {
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+  .cert-table tbody td {
+    font-weight: 600;
+  }
+  .cert-table .mono {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .cert-scope {
+    max-width: 44em;
+    margin-top: 20px;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .cert-scope-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+  .certs-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 20px;
+    font-weight: 600;
+    color: var(--color-brand-dark);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .certs-link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  @media (min-width: 1024px) {
+    .certs-frame {
+      padding: 80px 32px 88px;
+    }
+    .cert-table thead td {
+      width: 22%;
+    }
+  }
+</style>

@@ -1,0 +1,190 @@
+---
+/** Products › Overview (PRD §7.10): the categories, then every part with a category filter. */
+import { Image } from 'astro:assets';
+import { getCollection, getEntry } from 'astro:content';
+import PartGallery from '../../../components/inner/PartGallery.astro';
+import { l, langPaths, ui, type Lang } from '../../../i18n';
+import InnerPage from '../../../layouts/InnerPage.astro';
+import { getProcessFigures } from '../../../lib/facility-figures';
+import { getCategories, paths } from '../../../lib/site-nav';
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const t = ui[lang];
+const tp = t.pages.products;
+const [site, categories, all, processFig] = await Promise.all([
+  getEntry('site', 'site'),
+  getCategories(),
+  getCollection('parts'),
+  getProcessFigures(lang),
+]);
+if (!site) throw new Error('site.yaml is missing');
+const order = new Map(categories.map((c, i) => [c.id, i]));
+for (const p of all) if (!order.has(p.data.category)) throw new Error(`Part ${p.id}: unknown category "${p.data.category}"`);
+const parts = all.sort((a, b) => order.get(a.data.category)! - order.get(b.data.category)! || a.data.order - b.data.order);
+const byCat = (id: string) => parts.filter((p) => p.data.category === id);
+const trayIds = ['cone-cover', 'band', 'flange-triangle', 'bracket-seat-3'];
+const tray = trayIds.map((id) => parts.find((p) => p.id === id)).filter((p) => p !== undefined);
+
+const heading = t.nav.products;
+const lead =
+  lang === 'id'
+    ? 'Part stamping, forming dan sub-assy untuk mobil, sepeda motor, produk elektrik dan rumah tangga, serta dies, jig dan fixture buatan sendiri.'
+    : 'Stamped, formed and welded parts for cars, motorcycles, electrical products and households, plus the dies, jigs and fixtures we build ourselves.';
+const figures = [
+  { value: String(categories.length), label: lang === 'id' ? 'Kategori produk' : 'Product categories' },
+  { value: String(parts.length), label: lang === 'id' ? 'Part di galeri' : 'Parts shown' },
+  processFig.stamping,
+  processFig.tooling,
+];
+const toc = [
+  { id: 'kategori', label: tp.categories },
+  { id: 'semua-part', label: tp.browse },
+];
+---
+
+<InnerPage
+  lang={lang}
+  title={`${heading} · ${site.data.name}`}
+  description={lead}
+  crumbs={[{ label: heading, href: paths.products(lang) }]}
+  heading={heading}
+  lead={lead}
+  figures={figures}
+  parts={tray.map((p) => ({ photo: p.data.photo, alt: l(p.data.alt, lang) }))}
+  toc={toc}
+>
+  <section id="kategori" class="cats" aria-labelledby="kategori-title">
+    <div class="cats-frame">
+      <h2 id="kategori-title" class="cats-title">{tp.categories}</h2>
+      <ul class="cats-list" role="list">
+        {categories.map((c) => (
+          <li class="cat">
+            <div class="cat-text">
+              <h3 class="cat-name">
+                <a href={paths.category(lang, c.id)} class="cat-link">{l(c.data.name, lang)}</a>
+              </h3>
+              <p class="cat-intro">{l(c.data.intro, lang)}</p>
+            </div>
+            <ul class="cat-thumbs" role="list" aria-hidden="true">
+              {byCat(c.id).slice(0, 4).map((p) => (
+                <li class:list={['cat-thumb', { 'is-cutout': p.data.photo.format === 'png' }]}>
+                  <Image src={p.data.photo} alt="" widths={[160, 320]} sizes="120px" />
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section id="semua-part" class="all" aria-labelledby="semua-part-title">
+    <div class="all-frame">
+      <h2 id="semua-part-title" class="cats-title">{tp.browse}</h2>
+      <div class="all-gallery">
+        <PartGallery lang={lang} parts={parts} categories={categories} filter />
+      </div>
+    </div>
+  </section>
+</InnerPage>
+
+<style>
+  .cats,
+  .all {
+    scroll-margin-top: 64px;
+  }
+  .cats {
+    background: var(--color-paper);
+  }
+  .all {
+    background: #fff;
+  }
+  .cats-frame,
+  .all-frame {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 56px 20px;
+  }
+  .cats-title {
+    font-size: clamp(1.625rem, 1.3rem + 1.2vw, 1.875rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .cats-list {
+    margin-top: 24px;
+    border-top: 1px solid var(--color-rule);
+  }
+  .cat {
+    position: relative;
+    display: grid;
+    gap: 16px;
+    padding-block: 24px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .cat-name {
+    font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+    line-height: 1.2;
+    font-weight: 600;
+  }
+  .cat-link {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    transition: color 150ms, text-decoration-color 150ms;
+  }
+  .cat-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .cat:hover .cat-link {
+    color: var(--color-brand-dark);
+    text-decoration-color: var(--color-brand);
+  }
+  .cat-intro {
+    margin-top: 6px;
+    max-width: 40em;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: #2a2f2c;
+  }
+  .cat-thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .cat-thumb {
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 4px;
+    background: #fff;
+    border: 1px solid var(--color-rule);
+  }
+  .cat-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cat-thumb.is-cutout img {
+    object-fit: contain;
+    padding: 10%;
+  }
+  .all-gallery {
+    margin-top: 20px;
+  }
+
+  @media (min-width: 1024px) {
+    .cats-frame,
+    .all-frame {
+      padding: 80px 32px;
+    }
+    .cat {
+      grid-template-columns: minmax(0, 1fr) 460px;
+      gap: 48px;
+      align-items: center;
+    }
+  }
+</style>

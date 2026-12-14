@@ -1,0 +1,14 @@
+ref: 'Pipa las TIG'
+order: 5
+category: sub-assy
+name:
+  id: Pipa las TIG
+  en: TIG-welded tube
+material: 'SUS409L'
+thickness: 1.2
+wire: false
+example: true
+photo: '@assets/images/products/weld-tube.png'
+alt:
+  id: Pipa dengan sambungan las TIG
+  en: Tube with a TIG seam

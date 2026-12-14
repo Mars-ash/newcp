@@ -1,0 +1,14 @@
+ref: 'Stay'
+order: 4
+category: motorcycle
+name:
+  id: Stay
+  en: Stay
+material: 'SPHC'
+thickness: 2.0
+wire: false
+example: true
+photo: '@assets/images/products/stay-3.png'
+alt:
+  id: Stay bentuk U
+  en: U-shaped stay

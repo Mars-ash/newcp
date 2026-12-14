@@ -1,0 +1,62 @@
+ref: 'Plant & support'
+order: 4
+title:
+  id: Plant & support
+  en: Plant & support
+lead:
+  id: Satu lokasi seluas 1,4 hektare dengan empat gedung, gudang untuk setiap tahap, dan armada pengiriman sendiri.
+  en: One 1.4 ha site with four buildings, a warehouse for each stage, and our own delivery fleet.
+summary:
+  id: Tata letak 4 gedung, gudang, pengiriman, utilitas.
+  en: Four-building layout, warehouses, delivery, utilities.
+buildings:
+  - n: 1
+    uses:
+      id: Stamping, spot welding, engineering, CNC, wire cut
+      en: Stamping, spot welding, engineering, CNC, wire cut
+  - n: 2
+    uses:
+      id: Penerimaan dan gudang material, welding MIG dan TIG, gudang barang jadi
+      en: Material receiving and store, MIG and TIG welding, finished-goods store
+  - n: 3
+  - n: 4
+sections:
+  - key: warehouses
+    title:
+      id: Gudang
+      en: Warehouses
+    body:
+      id: Material, barang setengah jadi (WIP) dan barang jadi disimpan di gudang terpisah, sesuai urutan proses.
+      en: Material, work in progress and finished goods are kept in separate warehouses, in process order.
+    facts:
+      - label: { id: 'Gudang', en: 'Warehouses' }
+        value: { id: 'Material, WIP, barang jadi', en: 'Material, WIP, finished goods' }
+    photos:
+      - photo: '@assets/images/facilities/finished-goods.jpg'
+        alt: { id: 'Rak barang jadi di gudang', en: 'Finished-goods racks in the warehouse' }
+  - key: logistics
+    title:
+      id: Pengiriman
+      en: Delivery
+    body:
+      id: Part dikirim ke pelanggan dengan truk BMI sendiri. Forklift memindahkan coil dan barang jadi di dalam lokasi.
+      en: Parts reach customers on BMI's own trucks. Forklifts move coil and finished goods around the site.
+    facts:
+      - label: { id: 'Truk pengiriman', en: 'Delivery trucks' }
+        value: { id: '6', en: '6' }
+      - label: { id: 'Forklift', en: 'Forklifts' }
+        value: { id: '2', en: '2' }
+    photos: []
+  - key: utilities
+    title:
+      id: Utilitas
+      en: Utilities
+    body:
+      id: Udara bertekanan dan listrik cadangan menjaga lini tetap jalan.
+      en: Compressed air and standby power keep the lines running.
+    facts:
+      - label: { id: 'Kompresor screw', en: 'Screw compressors' }
+        value: { id: '4', en: '4' }
+      - label: { id: 'Genset', en: 'Generator set' }
+        value: { id: '1', en: '1' }
+    photos: []

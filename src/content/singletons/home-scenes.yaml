@@ -51,6 +51,7 @@ capabilities:
       alt:
         id: Operator bekerja di mesin press stamping
         en: Operator working at a stamping press
+      link: stamping
     - title:
         id: Forming & wire forming
         en: Forming & wire forming
@@ -68,6 +69,7 @@ capabilities:
       alt:
         id: Mesin CNC wire forming dengan lengan pembentuk melingkar
         en: CNC wire-forming machine with its ring of forming slides
+      link: forming
     - title:
         id: Welding
         en: Welding
@@ -87,6 +89,7 @@ capabilities:
       alt:
         id: Robot las TIG dengan jig di meja kerja
         en: TIG welding robot with a fixture on its table
+      link: welding
     - title:
         id: Tapping & sub-assy
         en: Tapping & sub-assembly
@@ -102,6 +105,7 @@ capabilities:
       alt:
         id: Mesin tapping dengan bak berisi part
         en: Tapping machine with a bin of parts
+      link: tapping
     - title:
         id: Dies, jig & fixture
         en: Dies, jigs & fixtures
@@ -121,6 +125,7 @@ capabilities:
       alt:
         id: Operator di CNC machining centre
         en: Operator at the CNC machining centre
+      link: tooling
 hero:
   title:
     id: Metal stamping dan forming untuk part otomotif, motor dan elektrik.
@@ -175,6 +180,8 @@ quality:
       detail:
         id: SAI Global · No. QEC27785
         en: SAI Global · No. QEC27785
+      issuer: SAI Global (JAS-ANZ, KAN)
+      number: QEC27785
       since: 2010
       validUntil: 2027-06-20
       scope:
@@ -184,6 +191,8 @@ quality:
       detail:
         id: Sertifikat produk SPPT-SNI
         en: SPPT-SNI product certificate
+      issuer: LSPro PT Solusi Sertifikasi Nasional Indonesia
+      number: 1 00925 1 102025
       since: 2025
       validUntil: 2029-10-26
 part:

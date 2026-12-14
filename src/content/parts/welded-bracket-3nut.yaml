@@ -1,0 +1,14 @@
+ref: 'Bracket dengan tiga mur las'
+order: 1
+category: sub-assy
+name:
+  id: Bracket dengan tiga mur las
+  en: Bracket with three weld nuts
+material: 'SPHC'
+thickness: 2.3
+wire: false
+example: true
+photo: '@assets/images/products/welded-bracket-3nut.jpg'
+alt:
+  id: Bracket dengan tiga mur yang dilas
+  en: Bracket with three welded nuts

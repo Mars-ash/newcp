@@ -1,0 +1,89 @@
+---
+/**
+ * Where the reader stands (PRD §13.1). The last item is the current page and is not a link.
+ * Also emits schema.org BreadcrumbList for search results.
+ */
+import { ui, type Lang } from '../i18n';
+import { paths } from '../lib/site-nav';
+
+interface Props {
+  lang: Lang;
+  /** Ancestors and the current page, without Home (added here). */
+  items: { label: string; href: string }[];
+  /** On dark grounds. */
+  tone?: 'paper' | 'graphite';
+}
+
+const { lang, items, tone = 'paper' } = Astro.props;
+const trail = [{ label: ui[lang].nav.home, href: paths.home(lang) }, ...items];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((x, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: x.label,
+    item: new URL(x.href, Astro.site).href,
+  })),
+};
+---
+
+<nav aria-label={ui[lang].breadcrumb} class:list={['crumbs', `crumbs-${tone}`]}>
+  <ol>
+    {trail.map((x, i) =>
+      i < trail.length - 1 ? (
+        <li>
+          <a href={x.href}>{x.label}</a>
+          <span aria-hidden="true" class="crumbs-sep">/</span>
+        </li>
+      ) : (
+        <li aria-current="page">{x.label}</li>
+      ),
+    )}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+<style>
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 2px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .crumbs li {
+    display: inline-flex;
+    align-items: center;
+  }
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: color 150ms, text-decoration-color 150ms;
+  }
+  .crumbs a:hover {
+    text-decoration-color: currentColor;
+  }
+  .crumbs-sep {
+    padding-inline: 8px;
+  }
+  .crumbs-paper {
+    color: var(--color-muted);
+  }
+  .crumbs-paper a:hover,
+  .crumbs-paper [aria-current] {
+    color: var(--color-ink);
+  }
+  .crumbs-graphite {
+    color: var(--color-steel);
+  }
+  .crumbs-graphite a:hover,
+  .crumbs-graphite [aria-current] {
+    color: var(--color-paper);
+  }
+</style>

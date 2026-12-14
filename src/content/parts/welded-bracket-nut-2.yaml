@@ -1,0 +1,14 @@
+ref: 'Bracket dengan mur las'
+order: 3
+category: sub-assy
+name:
+  id: Bracket dengan mur las
+  en: Bracket with weld nut
+material: 'SPHC'
+thickness: 2.3
+wire: false
+example: true
+photo: '@assets/images/products/welded-bracket-nut-2.jpg'
+alt:
+  id: Bracket U dengan mur yang dilas
+  en: U bracket with a welded nut

@@ -1,0 +1,14 @@
+ref: 'Pelat lengkung'
+order: 4
+category: automotive
+name:
+  id: Pelat lengkung
+  en: Curved plate
+material: 'SUS430'
+thickness: 0.8
+wire: false
+example: true
+photo: '@assets/images/products/flange-curved.png'
+alt:
+  id: Pelat lengkung dengan alur
+  en: Curved plate with a slot

@@ -1,0 +1,14 @@
+ref: 'Plate tensioner R2'
+order: 7
+category: motorcycle
+name:
+  id: Plate tensioner R2
+  en: Plate tensioner R2
+material: 'SK5'
+thickness: 0.8
+wire: false
+example: true
+photo: '@assets/images/products/plate-tensioner.jpg'
+alt:
+  id: Plate tensioner panjang
+  en: Long plate tensioner

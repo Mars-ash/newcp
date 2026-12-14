@@ -1,0 +1,10 @@
+ref: 'Dies, bagian atas'
+order: 2
+category: dies-jigs-fixtures
+name:
+  id: Dies, bagian atas
+  en: Die, upper half
+photo: '@assets/images/products/die-upper.jpg'
+alt:
+  id: Bagian atas dies progressive
+  en: Upper half of a progressive die

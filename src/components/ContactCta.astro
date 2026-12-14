@@ -13,16 +13,19 @@ import { l, ui, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
+  /** Added to the email subject, e.g. the product category the visitor is looking at. */
+  topic?: string;
 }
 
-const { lang } = Astro.props;
+const { lang, topic } = Astro.props;
 const home = (await getEntry('homeScenes', 'home-scenes'))?.data;
 const site = (await getEntry('site', 'site'))?.data;
 if (!home || !site) throw new Error('src/content/singletons/home-scenes.yaml or site.yaml is missing');
 const t = ui[lang];
 const tel = site.phone.replace(/\s+/g, '');
 const body = t.contact.rfqBody.replace(/\n/g, '\r\n');
-const mailto = `mailto:${site.email}?subject=${encodeURIComponent(t.contact.rfqSubject)}&body=${encodeURIComponent(body)}`;
+const subject = topic ? `${t.contact.rfqSubject}: ${topic}` : t.contact.rfqSubject;
+const mailto = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 const checklist = home.cta.checklist;
 ---
 

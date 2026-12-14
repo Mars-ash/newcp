@@ -1,0 +1,7 @@
+ref: 'Sub-assy (dilas)'
+order: 4
+name: { id: 'Sub-assy (dilas)', en: 'Welded sub-assemblies' }
+intro:
+  id: Part stamping yang dilas dengan mur, stay atau part lain, lalu di-tapping dan dicek sebagai satu sub-assy.
+  en: Stamped parts welded to nuts, stays or other parts, then tapped and checked as one sub-assembly.
+processes: [stamping, welding, tapping]

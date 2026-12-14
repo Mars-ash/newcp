@@ -1,0 +1,269 @@
+---
+/** Facilities › Overview (PRD §7.5): the four facilities pages and the machine summary tables. */
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import weldingRobot from '@assets/images/process/welding-robot.jpg';
+import MachineTable from '../../../components/inner/MachineTable.astro';
+import { l, langPaths, ui, type Lang } from '../../../i18n';
+import InnerPage from '../../../layouts/InnerPage.astro';
+import { num } from '../../../lib/format';
+import { getFacilityPages, paths } from '../../../lib/site-nav';
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const t = ui[lang];
+const tf = t.pages.facilities;
+const [facilities, site, pages] = await Promise.all([getEntry('facilities', 'facilities'), getEntry('site', 'site'), getFacilityPages()]);
+if (!facilities || !site) throw new Error('facilities.yaml or site.yaml is missing');
+const f = facilities.data;
+const sum = (rows: { count: number }[]) => rows.reduce((n, r) => n + r.count, 0);
+const lineHref: Record<string, string> = {
+  stamping: `${paths.facility(lang, 'production-lines')}#progressive`,
+  forming: `${paths.facility(lang, 'production-lines')}#forming`,
+  welding: `${paths.facility(lang, 'production-lines')}#welding`,
+  tapping: `${paths.facility(lang, 'production-lines')}#tapping`,
+  handlebar: `${paths.facility(lang, 'production-lines')}#handlebar`,
+};
+
+const figures = [
+  { value: `${num(1.4, lang)} ha`, label: lang === 'id' ? 'Satu lokasi di Bekasi' : 'One site in Bekasi' },
+  { value: '4', label: lang === 'id' ? 'Gedung' : 'Buildings' },
+  { value: String(sum(f.production)), label: lang === 'id' ? 'Mesin produksi' : 'Production machines' },
+  { value: String(sum(f.workshop)), label: lang === 'id' ? 'Mesin workshop dies' : 'Die-workshop machines' },
+];
+const toc = [
+  { id: 'halaman', label: tf.pages },
+  { id: 'mesin', label: tf.machines },
+];
+const opt = (v: { id: string; en: string } | null | undefined) => (v?.[lang] ? v[lang] : undefined);
+---
+
+<InnerPage
+  lang={lang}
+  title={`${l(f.title, lang)} · ${site.data.name}`}
+  description={l(f.lead, lang)}
+  crumbs={[{ label: t.nav.facilities, href: paths.facilities(lang) }]}
+  heading={l(f.title, lang)}
+  lead={l(f.lead, lang)}
+  figures={figures}
+  photo={weldingRobot}
+  alt={lang === 'id' ? 'Sel robot las MIG dengan meja putar' : 'A MIG robot cell with a turntable'}
+  focus="55% 45%"
+  toc={toc}
+>
+  <section id="halaman" class="fp" aria-labelledby="halaman-title">
+    <div class="fp-frame">
+      <h2 id="halaman-title" class="fp-title">{tf.pages}</h2>
+      <ul class="fp-list" role="list">
+        {pages.map((p) => {
+          const cover = p.data.sections.find((s) => s.photos.length)?.photos[0];
+          return (
+            <li class="fp-row">
+              {cover && <Image src={cover.photo} alt="" widths={[320, 640]} sizes="(min-width: 1024px) 320px, 100vw" class="fp-photo" />}
+              <div class="fp-text">
+                <h3 class="fp-name">
+                  <a href={paths.facility(lang, p.id)} class="fp-link">{l(p.data.title, lang)}</a>
+                </h3>
+                <p class="fp-lead">{l(p.data.lead, lang)}</p>
+                <p class="fp-summary">{l(p.data.summary, lang)}</p>
+              </div>
+              <svg aria-hidden="true" viewBox="0 0 24 24" class="fp-arrow"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <section id="mesin" class="mach" aria-labelledby="mesin-title">
+    <div class="mach-frame">
+      <h2 id="mesin-title" class="fp-title">{tf.machines}</h2>
+      <div class="mach-grid">
+        <div class="mach-main">
+          <MachineTable
+            lang={lang}
+            caption={tf.production}
+            rows={f.production.map((r) => ({ name: l(r.name, lang), detail: opt(r.detail), count: r.count, href: lineHref[r.key] }))}
+          />
+        </div>
+        <div class="mach-side">
+          <MachineTable
+            lang={lang}
+            caption={tf.workshop}
+            rows={f.workshop.map((r) => ({ name: l(r.name, lang), detail: opt(r.detail), count: r.count }))}
+          />
+          <MachineTable lang={lang} caption={tf.support} rows={f.support.map((r) => ({ name: l(r.name, lang), detail: opt(r.detail), count: r.count }))} total={false} />
+        </div>
+        <div class="mach-measuring">
+          <h3 class="mach-sub">{tf.measuring}</h3>
+          <ul class="mach-list" role="list">
+            {f.measuring.map((m) => <li>{l(m.name, lang)}</li>)}
+          </ul>
+          <a href={paths.facility(lang, 'quality-control')} class="mach-more">{lang === 'id' ? 'Lihat measuring & quality control' : 'See measuring & quality control'}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</InnerPage>
+
+<style>
+  .fp {
+    scroll-margin-top: 64px;
+    background: var(--color-paper);
+  }
+  .fp-frame,
+  .mach-frame {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 56px 20px;
+  }
+  .fp-title {
+    font-size: clamp(1.625rem, 1.3rem + 1.2vw, 1.875rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .fp-list {
+    margin-top: 24px;
+    border-top: 1px solid var(--color-rule);
+  }
+  .fp-row {
+    position: relative;
+    display: grid;
+    gap: 16px;
+    padding-block: 24px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .fp-photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+  .fp-name {
+    font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.75rem);
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  /* the whole row is the link's target area */
+  .fp-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .fp-link {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    transition: color 150ms, text-decoration-color 150ms;
+  }
+  .fp-row:hover .fp-link {
+    color: var(--color-brand-dark);
+    text-decoration-color: var(--color-brand);
+  }
+  .fp-lead {
+    margin-top: 8px;
+    max-width: 40em;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  .fp-summary {
+    margin-top: 8px;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+  .fp-arrow {
+    display: none;
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: var(--color-brand);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fp-row:hover .fp-arrow {
+    transform: translateX(4px);
+  }
+
+  .mach {
+    scroll-margin-top: 64px;
+    background: #fff;
+  }
+  .mach-grid {
+    display: grid;
+    gap: 40px;
+    margin-top: 28px;
+  }
+  .mach-side {
+    display: grid;
+    gap: 40px;
+    align-content: start;
+  }
+  .mach-sub {
+    padding-bottom: 10px;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .mach-list {
+    border-top: 2px solid var(--color-brand);
+  }
+  .mach-list li {
+    padding-block: 12px;
+    border-bottom: 1px solid var(--color-rule);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .mach-more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 12px;
+    font-weight: 600;
+    color: var(--color-brand-dark);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .mach-more:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  @media (min-width: 768px) {
+    .fp-row {
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 32px;
+      align-items: center;
+    }
+  }
+  @media (min-width: 1024px) {
+    .fp-frame,
+    .mach-frame {
+      padding: 80px 32px;
+    }
+    .fp-row {
+      grid-template-columns: 320px minmax(0, 1fr) 28px;
+      gap: 48px;
+    }
+    .fp-arrow {
+      display: block;
+    }
+    .mach-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: 64px;
+    }
+    .mach-measuring {
+      grid-column: 1 / -1;
+      max-width: 40rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fp-arrow {
+      transition: none;
+    }
+  }
+</style>

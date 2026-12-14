@@ -1,6 +1,13 @@
 ---
+/**
+ * Site header (PRD §6.1, §13.1): Company ▾ · Facilities ▾ · Products ▾ · Contact · [RFQ] · ID|EN.
+ * The menus are <details> elements, so they open without JavaScript; the script only adds
+ * one-open-at-a-time, Escape and click-outside. Under 1024 px the menu moves into a drawer
+ * and the language switch moves with it, leaving the phone and the RFQ button in the bar.
+ */
 import { getEntry } from 'astro:content';
 import { locales, switchLangPath, ui, type Lang } from '../i18n';
+import { getNav, paths } from '../lib/site-nav';
 
 interface Props {
   lang: Lang;
@@ -12,41 +19,60 @@ if (!site) throw new Error('src/content/singletons/site.yaml is missing');
 
 const t = ui[lang];
 const tel = site.phone.replace(/\s+/g, '');
+const groups = await getNav(lang);
+const here = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const isActive = (href: string) => here === href;
+const inGroup = (links: { href: string }[]) => links.some((x) => isActive(x.href));
 ---
 
-<header class="border-b border-rule bg-paper">
-  <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-3 lg:px-8">
-    <a href={`/${lang}/`} class="flex items-baseline gap-3 rounded-sm">
-      <span class="text-[1.625rem] leading-none font-bold tracking-wide text-brand">BMI</span>
-      <span class="hidden font-mono text-xs tracking-wider text-muted uppercase sm:inline">{site.name}</span>
+<header class="hdr">
+  <div class="hdr-bar">
+    <a href={paths.home(lang)} class="hdr-brand" aria-current={isActive(paths.home(lang)) ? 'page' : undefined}>
+      <span class="hdr-mark">BMI</span>
+      <span class="hdr-legal">{site.name}</span>
     </a>
 
-    <div class="flex items-center gap-1 sm:gap-3">
-      <a
-        href={`tel:${tel}`}
-        class="inline-flex h-11 items-center gap-2 rounded px-2 text-sm font-medium text-ink hover:text-brand"
-      >
+    <nav aria-label={t.nav.main} class="hdr-nav">
+      <ul class="hdr-list">
+        {groups.map((g) => (
+          <li>
+            <details class="hdr-menu" data-menu>
+              <summary class:list={['hdr-item', { 'is-current': inGroup(g.links) }]}>
+                {g.label}
+                <svg aria-hidden="true" viewBox="0 0 12 12" class="hdr-caret"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg>
+              </summary>
+              <ul class="hdr-panel">
+                {g.links.map((x) => (
+                  <li>
+                    <a href={x.href} class="hdr-panel-link" aria-current={isActive(x.href) ? 'page' : undefined}>{x.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </li>
+        ))}
+        <li><a href={paths.rfq} class="hdr-item">{t.nav.contact}</a></li>
+      </ul>
+    </nav>
+
+    <div class="hdr-tools">
+      <a href={`tel:${tel}`} class="hdr-tel">
         <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
           <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
         </svg>
-        <span class="sr-only lg:not-sr-only">{site.phone}</span>
+        <span class="hdr-tel-number tabular">{site.phone}</span>
         <span class="sr-only">{t.nav.call}</span>
       </a>
 
-      <nav aria-label={t.langSwitch.label} class="flex h-11 items-center font-mono text-sm">
-        {locales.map((l, i) => (
+      <nav aria-label={t.langSwitch.label} class="hdr-lang">
+        {locales.map((code, i) => (
           <>
-            {i > 0 && <span aria-hidden="true" class="px-0.5 text-muted">|</span>}
-            {l === lang ? (
-              <span aria-current="true" class="px-1.5 font-medium text-ink">{l.toUpperCase()}</span>
+            {i > 0 && <span aria-hidden="true" class="hdr-lang-sep">|</span>}
+            {code === lang ? (
+              <span aria-current="true" class="hdr-lang-now">{code.toUpperCase()}</span>
             ) : (
-              <a
-                href={switchLangPath(Astro.url.pathname, l)}
-                hreflang={l}
-                lang={l}
-                class="inline-flex h-11 items-center px-1.5 text-muted underline-offset-4 hover:text-brand hover:underline"
-              >
-                <span aria-hidden="true">{l.toUpperCase()}</span>
+              <a href={switchLangPath(Astro.url.pathname, code)} hreflang={code} lang={code} class="hdr-lang-link">
+                <span aria-hidden="true">{code.toUpperCase()}</span>
                 <span class="sr-only">{t.langSwitch.other}</span>
               </a>
             )}
@@ -54,12 +80,417 @@ const tel = site.phone.replace(/\s+/g, '');
         ))}
       </nav>
 
-      <a
-        href="#kontak"
-        class="ml-1 inline-flex h-11 items-center rounded bg-brand px-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-dark sm:px-5"
-      >
-        {t.nav.rfq}
-      </a>
+      <a href={paths.rfq} class="hdr-rfq">{t.nav.rfq}</a>
+
+      <details class="hdr-drawer" data-menu data-drawer>
+        <summary class="hdr-burger">
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="hdr-burger-open"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="hdr-burger-close"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          <span class="sr-only">{t.nav.menu}</span>
+        </summary>
+        <div class="hdr-sheet">
+          <div class="hdr-sheet-bar">
+            <span class="hdr-mark">BMI</span>
+            <button type="button" class="hdr-burger" data-close>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+              <span class="sr-only">{t.nav.close}</span>
+            </button>
+          </div>
+          <nav aria-label={t.nav.main}>
+            {groups.map((g) => (
+              <section class="hdr-sheet-group">
+                <h2 class="hdr-sheet-title">{g.label}</h2>
+                <ul>
+                  {g.links.map((x) => (
+                    <li>
+                      <a href={x.href} class="hdr-sheet-link" aria-current={isActive(x.href) ? 'page' : undefined}>{x.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            <a href={paths.rfq} class="hdr-sheet-link hdr-sheet-contact">{t.nav.contact}</a>
+          </nav>
+          <nav aria-label={t.langSwitch.label} class="hdr-sheet-lang">
+            {locales.map((code) =>
+              code === lang ? (
+                <span aria-current="true" class="hdr-sheet-lang-now">{code === 'id' ? 'Bahasa Indonesia' : 'English'}</span>
+              ) : (
+                <a href={switchLangPath(Astro.url.pathname, code)} hreflang={code} lang={code} class="hdr-sheet-lang-link">
+                  {code === 'id' ? 'Bahasa Indonesia' : 'English'}
+                </a>
+              ),
+            )}
+          </nav>
+        </div>
+      </details>
     </div>
   </div>
 </header>
+
+<style>
+  .hdr {
+    position: relative;
+    z-index: 40;
+    border-bottom: 1px solid var(--color-rule);
+    background: var(--color-paper);
+  }
+  .hdr-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 10px 20px;
+  }
+  .hdr-brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-right: auto;
+    border-radius: 2px;
+  }
+  .hdr-mark {
+    font-size: 1.625rem;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: 0.025em;
+    color: var(--color-brand);
+  }
+  .hdr-legal {
+    display: none;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  /* Desktop menu */
+  .hdr-nav {
+    display: none;
+  }
+  .hdr-list {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .hdr-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding-inline: 12px;
+    border-radius: 4px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-ink);
+    cursor: pointer;
+    list-style: none;
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 10px;
+    transition: color 150ms, text-decoration-color 150ms;
+  }
+  .hdr-item::-webkit-details-marker {
+    display: none;
+  }
+  .hdr-item:hover,
+  details[open] > .hdr-item {
+    color: var(--color-brand);
+  }
+  .hdr-item.is-current {
+    text-decoration-color: var(--color-brand);
+  }
+  .hdr-caret {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  details[open] > .hdr-item .hdr-caret {
+    transform: rotate(180deg);
+  }
+  .hdr-menu {
+    position: relative;
+  }
+  .hdr-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 17rem;
+    padding: 8px;
+    border: 1px solid var(--color-rule);
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 12px 32px -8px rgb(10 15 13 / 0.18), 0 2px 6px rgb(10 15 13 / 0.06);
+  }
+  .hdr-panel-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+  }
+  .hdr-panel-link:hover {
+    background: var(--color-paper);
+    color: var(--color-brand-dark);
+  }
+  .hdr-panel-link[aria-current='page'] {
+    font-weight: 600;
+    color: var(--color-brand-dark);
+    background: rgb(4 114 53 / 0.07);
+  }
+
+  /* Tools */
+  .hdr-tools {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .hdr-tel {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding-inline: 10px;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+  .hdr-tel:hover {
+    color: var(--color-brand);
+  }
+  .hdr-tel-number {
+    display: none;
+  }
+  .hdr-lang {
+    display: none;
+    align-items: center;
+    height: 44px;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+  .hdr-lang-sep {
+    padding-inline: 2px;
+    color: var(--color-muted);
+  }
+  .hdr-lang-now {
+    padding-inline: 6px;
+    font-weight: 500;
+  }
+  .hdr-lang-link {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding-inline: 6px;
+    color: var(--color-muted);
+    text-underline-offset: 4px;
+  }
+  .hdr-lang-link:hover {
+    color: var(--color-brand);
+    text-decoration: underline;
+  }
+  .hdr-rfq {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    margin-left: 4px;
+    padding-inline: 16px;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--color-brand);
+    white-space: nowrap;
+    transition: background-color 150ms;
+  }
+  .hdr-rfq:hover {
+    background: var(--color-brand-dark);
+  }
+
+  /* Drawer (phones and tablets) */
+  .hdr-burger {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 4px;
+    color: var(--color-ink);
+    cursor: pointer;
+    list-style: none;
+  }
+  .hdr-burger::-webkit-details-marker {
+    display: none;
+  }
+  .hdr-burger svg {
+    grid-area: 1 / 1;
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+  }
+  .hdr-burger-close,
+  .hdr-drawer[open] .hdr-burger-open {
+    display: none;
+  }
+  .hdr-drawer[open] .hdr-burger-close {
+    display: block;
+  }
+  .hdr-sheet {
+    position: fixed;
+    inset: var(--hdr-h, 65px) 0 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px 20px 40px;
+    background: var(--color-paper);
+    border-top: 1px solid var(--color-rule);
+  }
+  /* Shown only when the drawer opens with the header scrolled out of view. */
+  .hdr-sheet-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .hdr-drawer.is-detached .hdr-sheet-bar {
+    display: flex;
+  }
+  .hdr:has(.hdr-drawer[open]) {
+    z-index: 70;
+  }
+  .hdr-sheet-group {
+    padding-block: 16px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .hdr-sheet-title {
+    padding-bottom: 4px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+  .hdr-sheet-link {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+  .hdr-sheet-link[aria-current='page'] {
+    color: var(--color-brand-dark);
+    font-weight: 600;
+  }
+  .hdr-sheet-contact {
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .hdr-sheet-lang {
+    display: flex;
+    gap: 24px;
+    padding-top: 20px;
+  }
+  .hdr-sheet-lang-now,
+  .hdr-sheet-lang-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.9375rem;
+  }
+  .hdr-sheet-lang-now {
+    font-weight: 600;
+  }
+  .hdr-sheet-lang-link {
+    color: var(--color-muted);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  @media (min-width: 640px) {
+    .hdr-lang {
+      display: flex;
+    }
+  }
+  @media (min-width: 1024px) {
+    .hdr-bar {
+      gap: 20px;
+      padding-inline: 32px;
+    }
+    .hdr-brand {
+      margin-right: 0;
+    }
+    .hdr-nav {
+      display: block;
+      margin-right: auto;
+    }
+    .hdr-drawer {
+      display: none;
+    }
+  }
+  @media (min-width: 1280px) {
+    .hdr-legal,
+    .hdr-tel-number {
+      display: inline;
+    }
+  }
+  @media (max-width: 639px) {
+    .hdr-rfq {
+      padding-inline: 12px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hdr-caret {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // One menu open at a time; Escape and a click elsewhere close it. The drawer locks page scroll.
+  const menus = [...document.querySelectorAll<HTMLDetailsElement>('[data-menu]')];
+  const header = document.querySelector<HTMLElement>('.hdr');
+  // The drawer hangs under the header; if the header has scrolled away it fills the screen and
+  // shows its own close button.
+  const place = (drawer: HTMLDetailsElement) => {
+    const bottom = Math.max(0, header?.getBoundingClientRect().bottom ?? 0);
+    document.documentElement.style.setProperty('--hdr-h', `${bottom}px`);
+    drawer.classList.toggle('is-detached', bottom < 44);
+  };
+
+  for (const menu of menus) {
+    menu.addEventListener('toggle', () => {
+      if (menu.open) {
+        for (const other of menus) if (other !== menu) other.open = false;
+        if (menu.hasAttribute('data-drawer')) place(menu);
+      }
+      if (menu.hasAttribute('data-drawer')) document.documentElement.style.overflow = menu.open ? 'hidden' : '';
+    });
+    // A link to a spot on this page (#kontak), or the drawer's own close button, closes the menu.
+    menu.addEventListener('click', (e) => {
+      const target = e.target as Element;
+      if (target.closest('a') || target.closest('[data-close]')) menu.open = false;
+      if (target.closest('[data-close]')) menu.querySelector('summary')?.focus({ preventScroll: true });
+    });
+  }
+  document.addEventListener('click', (e) => {
+    for (const menu of menus) if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = menus.find((m) => m.open);
+    if (!open) return;
+    open.open = false;
+    open.querySelector('summary')?.focus();
+  });
+  matchMedia('(min-width: 1024px)').addEventListener('change', () => {
+    for (const menu of menus) menu.open = false;
+  });
+</script>

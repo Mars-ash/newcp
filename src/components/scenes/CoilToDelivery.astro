@@ -83,7 +83,6 @@ const rings = [56, 50, 44, 38, 32];
               ))}
             </ol>
           </div>
-          <div class="c2d-progress" aria-hidden="true"><span class="c2d-progress-bar"></span></div>
         </div>
       </div>
     </div>
@@ -262,9 +261,6 @@ const rings = [56, 50, 44, 38, 32];
     line-height: 1.55;
     color: var(--color-steel);
   }
-  .c2d-progress {
-    display: none;
-  }
 
   /* ---------- Wide screens: two-column heading ---------- */
   @media (min-width: 1024px) {
@@ -360,8 +356,7 @@ const rings = [56, 50, 44, 38, 32];
      Only while the scene is near the screen (data-live): see liveWhenNear. */
   .c2d[data-live][data-pin] .c2d-track,
   .c2d[data-live] .c2d-coil,
-  .c2d[data-live] .c2d-seg,
-  .c2d[data-live] .c2d-progress-bar {
+  .c2d[data-live] .c2d-seg {
     will-change: transform;
   }
   .c2d[data-live] .c2d-shade,
@@ -377,21 +372,6 @@ const rings = [56, 50, 44, 38, 32];
   }
   .c2d[data-pin] .c2d-step:last-child .c2d-rail {
     right: 0;
-  }
-  .c2d[data-pin] .c2d-progress {
-    display: block;
-    position: absolute;
-    left: var(--edge);
-    right: var(--edge);
-    bottom: 20px;
-    height: 2px;
-    background: rgb(245 243 238 / 0.16);
-  }
-  .c2d[data-pin] .c2d-progress-bar {
-    position: absolute;
-    inset: 0;
-    background: var(--color-amber);
-    transform-origin: 0 50%;
   }
 
   /* wide: the whole frame is one screen tall and sticks with its heading */
@@ -458,7 +438,6 @@ const rings = [56, 50, 44, 38, 32];
     top: 0;
   }
   .c2d[data-pin='compact'] .c2d-viewport {
-    position: relative; /* holds the progress bar */
     height: 100svh;
     padding-inline: var(--edge);
     background: var(--color-graphite);
@@ -497,7 +476,6 @@ const rings = [56, 50, 44, 38, 32];
     const viewport = root.querySelector<HTMLElement>('.c2d-viewport')!;
     const track = root.querySelector<HTMLElement>('.c2d-track')!;
     const coil = root.querySelector<HTMLElement>('.c2d-coil')!;
-    const bar = root.querySelector<HTMLElement>('.c2d-progress-bar')!;
     const firstStep = root.querySelector<HTMLElement>('.c2d-step')!;
     const rings = all('.c2d-ring');
     const lines = all('.c2d-line'); // lead strip + one per station except the last
@@ -564,8 +542,7 @@ const rings = [56, 50, 44, 38, 32];
           },
         });
         tl.fromTo(head, { p: 0 }, { p: 1, duration: 1, onUpdate: follow }, 0)
-          .fromTo(coil, { rotation: 0 }, { rotation: 540, duration: 1 }, 0)
-          .fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 1.1 }, 0);
+          .fromTo(coil, { rotation: 0 }, { rotation: 540, duration: 1 }, 0);
         rings.forEach((ring, i) => {
           tl.fromTo(ring, { opacity: 1 }, { opacity: 0.25, duration: 1 / rings.length }, i / rings.length);
         });

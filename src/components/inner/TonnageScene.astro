@@ -1,0 +1,220 @@
+---
+/**
+ * F1 Press tonnage (PRD §7.6, §8.2). One column per capacity class, 30 t to 360 t, its height the
+ * number of presses in that class. While the stage is held (a CSS sticky runway, not a pin) the
+ * columns grow from the baseline in tonnage order as the page scrolls, and shrink back on the
+ * way up. Each column's count sits on its cap and its tonnage under the baseline, so every value
+ * is printed; the list underneath is also the accessible reading of the chart.
+ * Reduced motion and no JavaScript: the full chart, no runway.
+ * Marks: 24px columns, 4px rounded tops, square at the baseline; one hairline baseline.
+ */
+import { ui, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+  id: string;
+  rows: { tons: number; count: number }[];
+}
+
+const { lang, id, rows } = Astro.props;
+const t = ui[lang].pages.facilities;
+const sorted = [...rows].sort((a, b) => a.tons - b.tons);
+const max = Math.max(...sorted.map((r) => r.count));
+const total = sorted.reduce((n, r) => n + r.count, 0);
+---
+
+<section id={id} class="ton" aria-labelledby={`${id}-title`} data-ton>
+  <div class="ton-runway">
+    <div class="ton-stage">
+      <div class="ton-frame">
+        <div class="ton-text">
+          <h2 id={`${id}-title`} class="ton-title">{t.tonnage}</h2>
+          <p class="ton-body">{t.tonnageBody}</p>
+          <p class="ton-total"><span class="tabular">{total}</span> {t.units}</p>
+        </div>
+        <ol class="ton-chart" role="list" style={`--cols: ${sorted.length}`}>
+          {sorted.map((r) => (
+            <li class="ton-col">
+              <span class="sr-only">{r.tons} {t.tons}: {r.count} {t.units}</span>
+              <span class="ton-plot" aria-hidden="true" style={`--h: ${r.count / max}`}>
+                <span class="ton-bar"></span>
+                <span class="ton-count tabular">{r.count}</span>
+              </span>
+              <span class="ton-label tabular" aria-hidden="true">{r.tons}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="ton-axis" aria-hidden="true">{lang === 'id' ? 'Kapasitas press (ton)' : 'Press capacity (t)'}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ton {
+    scroll-margin-top: 56px;
+    background: var(--color-graphite);
+    color: var(--color-paper);
+  }
+  /* Phones: top-aligned, so the title is in view as the scene enters. Wide screens centre the
+     held stage so the graphite above and below the chart is even. */
+  .ton-stage {
+    display: flex;
+    align-items: flex-start;
+  }
+  .ton-frame {
+    display: grid;
+    gap: 32px;
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 56px 20px;
+  }
+  .ton-title {
+    font-size: clamp(1.625rem, 1.3rem + 1.2vw, 1.875rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .ton-body {
+    margin-top: 12px;
+    max-width: 34em;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--color-steel);
+  }
+  .ton-total {
+    margin-top: 16px;
+    font-size: 0.9375rem;
+    color: var(--color-steel);
+  }
+  .ton-total span {
+    font-size: 2.125rem;
+    font-weight: 600;
+    color: var(--color-paper);
+    margin-right: 4px;
+  }
+  .ton-chart {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    height: clamp(240px, 40svh, 380px);
+  }
+  @media (min-width: 1024px) {
+    .ton-chart {
+      height: clamp(300px, 52svh, 480px);
+    }
+  }
+  .ton-col {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    justify-items: center;
+    min-width: 0;
+  }
+  .ton-plot {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    /* room above the tallest column for its count */
+    padding-top: 28px;
+  }
+  .ton-bar {
+    position: relative;
+    width: min(24px, 70%);
+    height: calc(var(--h) * 100%);
+    border-radius: 4px 4px 0 0;
+    background: var(--color-brand-light);
+    transform-origin: 50% 100%;
+  }
+  /* sits on the column's cap; a sibling of the bar, so the bar's scaling never squashes it */
+  .ton-count {
+    position: absolute;
+    bottom: calc(var(--h) * (100% - 28px) + 6px);
+    left: 50%;
+    translate: -50% 0;
+    font-size: clamp(0.9375rem, 0.85rem + 0.4vw, 1.125rem);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-paper);
+  }
+  /* the labels' top rules join into the baseline */
+  .ton-label {
+    width: 100%;
+    padding-top: 10px;
+    border-top: 1px solid #3a443e;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--color-steel);
+  }
+  .ton-axis {
+    margin-top: 12px;
+    font-size: 0.8125rem;
+    color: var(--color-steel);
+  }
+
+  @media (min-width: 1024px) {
+    .ton-stage {
+      align-items: center;
+    }
+    .ton-frame {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      column-gap: 64px;
+      align-items: start;
+      padding: 72px 32px;
+    }
+    .ton-axis {
+      grid-column: 2;
+      margin-top: -20px;
+    }
+  }
+
+  /* Motion: a runway holds the stage while the columns grow. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .ton-runway {
+      height: 150svh;
+    }
+    :global(html.js) .ton-stage {
+      position: sticky;
+      top: 56px;
+      min-height: calc(100svh - 56px);
+    }
+    :global(html.js) .ton[data-live] .ton-bar {
+      will-change: transform;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, liveWhenNear, MOTION } from '../../lib/motion/gsap';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-ton]')) {
+    const runway = root.querySelector<HTMLElement>('.ton-runway')!;
+    const bars = [...root.querySelectorAll<HTMLElement>('.ton-bar')];
+    const counts = [...root.querySelectorAll<HTMLElement>('.ton-count')];
+    const mm = gsap.matchMedia();
+    mm.add(MOTION, () => {
+      const stopLive = liveWhenNear(root);
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: runway,
+          start: 'top top+=56',
+          end: 'bottom bottom',
+          scrub: matchMedia('(pointer: coarse)').matches ? 1 : 0.6,
+        },
+      });
+      // Each column grows over a quarter of the run, the next one starting a little later.
+      bars.forEach((bar, i) => {
+        const at = (i / bars.length) * 0.7;
+        tl.fromTo(bar, { scaleY: 0 }, { scaleY: 1, ease: 'power2.out', duration: 0.25 }, at);
+        tl.fromTo(counts[i], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, at + 0.17);
+      });
+      tl.to({}, { duration: 0.05 });
+      return () => {
+        tl.scrollTrigger?.kill();
+        tl.kill();
+        gsap.set([...bars, ...counts], { clearProps: 'all' });
+        stopLive();
+      };
+    });
+  }
+</script>

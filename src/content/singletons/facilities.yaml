@@ -1,0 +1,112 @@
+title:
+  id: Fasilitas
+  en: Facilities
+lead:
+  id: Desain dies, stamping, forming, welding, tapping, pemeriksaan dan pengiriman, semuanya dikerjakan di satu lokasi seluas 1,4 hektare di Bekasi.
+  en: Die design, stamping, forming, welding, tapping, inspection and delivery, all done on one 1.4 ha site in Bekasi.
+
+# Press stamping per kapasitas. Jumlahnya harus sama dengan baris "Press stamping" di bawah.
+stamping:
+  - { tons: 30, count: 1 }
+  - { tons: 45, count: 2 }
+  - { tons: 55, count: 1 }
+  - { tons: 60, count: 2 }
+  - { tons: 80, count: 3 }
+  - { tons: 110, count: 9 }
+  - { tons: 150, count: 2 }
+  - { tons: 200, count: 10 }
+  - { tons: 300, count: 1 }
+  - { tons: 360, count: 1 }
+
+production:
+  - key: stamping
+    name:
+      id: Press stamping
+      en: Stamping presses
+    detail:
+      id: 30–360 ton; progressive, tandem dan manual
+      en: 30–360 t; progressive, tandem and manual
+    count: 32
+  - key: forming
+    name:
+      id: Forming & CNC forming
+      en: Forming & CNC forming
+    detail:
+      id: Strip forming dan wire forming
+      en: Strip forming and wire forming
+    count: 12
+  - key: welding
+    name:
+      id: Welding
+      en: Welding
+    detail:
+      id: MIG, TIG, spot; manual dan robot
+      en: MIG, TIG, spot; manual and robot
+    count: 12
+  - key: tapping
+    name:
+      id: Tapping
+      en: Tapping
+    detail:
+      id: Ulir pada part hasil stamping
+      en: Threads in stamped parts
+    count: 9
+  - key: handlebar
+    name:
+      id: Lini stang
+      en: Handlebar line
+    detail:
+      id: Stang kendaraan
+      en: Vehicle handlebars
+    count: 6
+  - key: sorting
+    name:
+      id: Sorting
+      en: Sorting
+    count: 1
+
+# Rincian mesin las. Jumlahnya harus sama dengan baris "Welding" di atas.
+welding:
+  - name: { id: 'MIG manual', en: 'MIG, manual' }
+    count: 1
+  - name: { id: 'MIG robot', en: 'MIG, robot' }
+    count: 1
+  - name: { id: 'Spot welding 35 kVA', en: 'Spot welding, 35 kVA' }
+    count: 4
+  - name: { id: 'Spot welding 50 kVA', en: 'Spot welding, 50 kVA' }
+    count: 2
+  - name: { id: 'TIG manual', en: 'TIG, manual' }
+    count: 2
+  - name: { id: 'TIG robot', en: 'TIG, robot' }
+    count: 2
+
+workshop:
+  - name: { id: 'CNC machining centre', en: 'CNC machining centre' }
+    detail: { id: 'Meja 460 × 1116 mm dan 550 × 1020 mm', en: 'Tables 460 × 1116 mm and 550 × 1020 mm' }
+    count: 2
+  - name: { id: 'Wire cut', en: 'Wire cut' }
+    detail: { id: 'AG600L, Fanuc', en: 'AG600L, Fanuc' }
+    count: 2
+  - name: { id: 'Milling', en: 'Milling' }
+    count: 5
+  - name: { id: 'Surface grinding', en: 'Surface grinding' }
+    detail: { id: 'Mitsui, Kuroda, Proth, Kent, Hitachi, Oku-Roku', en: 'Mitsui, Kuroda, Proth, Kent, Hitachi, Oku-Roku' }
+    count: 6
+
+support:
+  - name: { id: 'Truk pengiriman', en: 'Delivery trucks' }
+    count: 6
+  - name: { id: 'Kompresor screw', en: 'Screw compressors' }
+    count: 4
+  - name: { id: 'Forklift', en: 'Forklifts' }
+    count: 2
+  - name: { id: 'Genset', en: 'Generator set' }
+    count: 1
+
+measuring:
+  - name: { id: 'CMM (coordinate measuring machine)', en: 'CMM (coordinate measuring machine)' }
+  - name: { id: 'Lengan ukur portabel Hexagon', en: 'Hexagon portable measuring arm' }
+  - name: { id: 'Profile projector', en: 'Profile projector' }
+  - name: { id: 'Height gauge, micrometer, dial indicator, jangka sorong', en: 'Height gauge, micrometer, dial indicator, caliper' }
+  - name: { id: 'Inspection line', en: 'Inspection line' }
+  - name: { id: 'Jig dan fixture inspeksi', en: 'Inspection jigs and fixtures' }

@@ -1,0 +1,47 @@
+title:
+  id: Tentang BMI
+  en: About BMI
+lead:
+  id: Perusahaan metal stamping di Bekasi sejak 2005. Dies kami buat sendiri, lalu part di-stamping, dibentuk, dilas, dicek dan dikirim dari satu lokasi.
+  en: A metal stamping company in Bekasi since 2005. We make our own dies, then stamp, form, weld, check and deliver parts from one site.
+overview:
+  - id: PT Bintang Matrix Indonesia (BMI) didirikan pada 26 April 2005 sebagai perusahaan PMDN. Kami membuat part logam dengan dies dan mesin press stamping, ditambah mesin strip forming dan wire forming sebagai fasilitas utama.
+    en: PT Bintang Matrix Indonesia (BMI) was founded on 26 April 2005 as a domestic-investment (PMDN) company. We make metal parts with dies and stamping presses, with strip-forming and wire-forming machines as our other main facilities.
+  - id: Dies kami rancang dan buat sendiri sesuai part yang dibutuhkan pelanggan. Pekerjaan dimulai dari desain dies dan berakhir pada part yang sudah dicek dan dikirim, dengan sistem mutu bersertifikat ISO 9001 sejak 2010.
+    en: We design and build our dies for the part each customer needs. The work starts with die design and ends with a checked, delivered part, under a quality system certified to ISO 9001 since 2010.
+  - id: Part kami dipakai di mobil, sepeda motor, produk elektrik dan peralatan rumah tangga, mulai dari part kecil dan sedang sampai sub-assy yang dilas.
+    en: Our parts go into cars, motorcycles, electrical products and household equipment, from small and medium parts to welded sub-assemblies.
+motto:
+  id: Menghasilkan produk yang inovatif dan bermutu, dari material sampai barang jadi, dengan harga yang bersaing.
+  en: Innovative, high-quality products from material to finished goods, at competitive cost.
+outline:
+  - label:
+      id: Didirikan
+      en: Founded
+    value:
+      id: 26 April 2005 (PMDN)
+      en: 26 April 2005 (domestic investment, PMDN)
+  - label:
+      id: Karyawan
+      en: Employees
+    value:
+      id: ± 120 orang
+      en: About 120
+  - label:
+      id: Lokasi
+      en: Site
+    value:
+      id: 1,4 hektare, 4 gedung
+      en: 1.4 ha, 4 buildings
+  - label:
+      id: Bidang usaha
+      en: Business
+    value:
+      id: Metal stamping, forming dan wire forming, welding, tapping, serta pembuatan dies, jig dan fixture
+      en: Metal stamping, forming and wire forming, welding, tapping, and dies, jigs and fixtures
+  - label:
+      id: Sertifikasi
+      en: Certification
+    value:
+      id: ISO 9001:2015 (QEC27785), SNI 9369:2025
+      en: ISO 9001:2015 (QEC27785), SNI 9369:2025

@@ -1,0 +1,144 @@
+---
+/**
+ * The site, redrawn simply from the company profile's layout (PDF p5): the boundary and the four
+ * buildings, numbered, with no floor-plan detail (PRD §7.9). The legend beside it carries the
+ * words, so nothing in the drawing has to be read at phone size.
+ */
+import { ui, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+  buildings: { n: number; uses?: string }[];
+}
+
+const { lang, buildings } = Astro.props;
+const t = ui[lang].pages.facilities;
+const known = new Set(buildings.filter((b) => b.uses).map((b) => b.n));
+// Building outlines and label points, in the drawing's own units.
+const shapes: Record<number, { d: string; x: number; y: number }> = {
+  1: { d: 'M217 330H502V412H217Z', x: 360, y: 371 },
+  2: { d: 'M112 202H454V289H112Z', x: 283, y: 246 },
+  3: { d: 'M246 82L551 37L555 112L253 163Z', x: 400, y: 100 },
+  4: { d: 'M547 30H641V184H547Z', x: 594, y: 107 },
+};
+---
+
+<figure class="plan">
+  <svg viewBox="0 0 650 450" role="img" aria-labelledby="plan-title" class="plan-svg">
+    <title id="plan-title">{lang === 'id' ? 'Denah sederhana lokasi BMI: empat gedung di lahan 1,4 hektare' : "Simple plan of BMI's site: four buildings on 1.4 ha"}</title>
+    <path d="M9 362L82 107H150L159 114L510 11L645 26V442H9Z" class="plan-site" />
+    <path d="M349 289H367V330H349Z" class="plan-link" />
+    {Object.entries(shapes).map(([n, s]) => (
+      <g class:list={['plan-bld', { 'is-known': known.has(Number(n)) }]}>
+        <path d={s.d} />
+        <circle cx={s.x} cy={s.y} r="17" />
+        <text x={s.x} y={s.y} dy="0.35em">{n}</text>
+      </g>
+    ))}
+  </svg>
+  <figcaption class="plan-legend">
+    <ol role="list">
+      {buildings.map((b) => (
+        <li>
+          <span class:list={['plan-key', { 'is-known': !!b.uses }]} aria-hidden="true">{b.n}</span>
+          <span>
+            <strong>{t.building} {b.n}</strong>
+            {b.uses && <span class="plan-uses">{b.uses}</span>}
+          </span>
+        </li>
+      ))}
+    </ol>
+  </figcaption>
+</figure>
+
+<style>
+  .plan {
+    display: grid;
+    gap: 24px;
+  }
+  .plan-svg {
+    width: 100%;
+    height: auto;
+  }
+  .plan-site {
+    fill: #fff;
+    stroke: #b9b4a8;
+    stroke-width: 1.5;
+    stroke-dasharray: 6 4;
+  }
+  .plan-link {
+    fill: #e7e3da;
+    stroke: #9aa29d;
+    stroke-width: 1.5;
+  }
+  .plan-bld path {
+    fill: #e7e3da;
+    stroke: #9aa29d;
+    stroke-width: 1.5;
+  }
+  .plan-bld.is-known path {
+    fill: rgb(4 114 53 / 0.14);
+    stroke: var(--color-brand);
+  }
+  .plan-bld circle {
+    fill: #fff;
+    stroke: #9aa29d;
+    stroke-width: 1.5;
+  }
+  .plan-bld.is-known circle {
+    fill: var(--color-brand);
+    stroke: var(--color-brand);
+  }
+  .plan-bld text {
+    text-anchor: middle;
+    font-family: var(--font-sans);
+    font-size: 18px;
+    font-weight: 700;
+    fill: var(--color-ink);
+  }
+  .plan-bld.is-known text {
+    fill: #fff;
+  }
+  .plan-legend ol {
+    display: grid;
+    gap: 14px;
+  }
+  .plan-legend li {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .plan-key {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid #9aa29d;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  .plan-key.is-known {
+    border-color: var(--color-brand);
+    background: var(--color-brand);
+    color: #fff;
+  }
+  .plan-legend strong {
+    display: block;
+    font-weight: 600;
+  }
+  .plan-uses {
+    display: block;
+    color: var(--color-muted);
+  }
+  @media (min-width: 1024px) {
+    .plan {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 48px;
+      align-items: center;
+    }
+  }
+</style>

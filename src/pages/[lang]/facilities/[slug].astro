@@ -1,0 +1,190 @@
+---
+/**
+ * Facilities sub-pages (PRD §7.6–7.9), one per entry in src/content/facility-pages.
+ * Production Lines opens with F1 (press tonnage) and Tooling & Engineering with F2 (strip to part);
+ * Plant & Support opens with the site plan. The opener figures come from facilities.yaml, so they
+ * always match the machine tables.
+ */
+import type { ImageMetadata } from 'astro';
+import { getEntry } from 'astro:content';
+import materialCoil from '@assets/images/process/material-coil.jpg';
+import cncMachining from '@assets/images/capabilities/cnc-machining.jpg';
+import qcRoom from '@assets/images/facilities/qc-room.jpg';
+import plantHall from '@assets/images/facilities/plant-hall.jpg';
+import MachineTable from '../../../components/inner/MachineTable.astro';
+import PageNext from '../../../components/inner/PageNext.astro';
+import Section from '../../../components/inner/Section.astro';
+import SitePlan from '../../../components/inner/SitePlan.astro';
+import StripScene from '../../../components/inner/StripScene.astro';
+import TonnageScene from '../../../components/inner/TonnageScene.astro';
+import type { Figure } from '../../../components/inner/Opener.astro';
+import { l, locales, ui, type Lang } from '../../../i18n';
+import InnerPage from '../../../layouts/InnerPage.astro';
+import { num } from '../../../lib/format';
+import { getFacilityPages, getNav, paths } from '../../../lib/site-nav';
+
+export async function getStaticPaths() {
+  const pages = await getFacilityPages();
+  return locales.flatMap((lang) => pages.map((page) => ({ params: { lang, slug: page.id }, props: { page } })));
+}
+
+const { page } = Astro.props;
+const lang = Astro.params.lang as Lang;
+const t = ui[lang];
+const tf = t.pages.facilities;
+const [facilities, home, site, nav] = await Promise.all([
+  getEntry('facilities', 'facilities'),
+  getEntry('homeScenes', 'home-scenes'),
+  getEntry('site', 'site'),
+  getNav(lang),
+]);
+if (!facilities || !home || !site) throw new Error('facilities.yaml, home-scenes.yaml or site.yaml is missing');
+const f = facilities.data;
+const p = page.data;
+const id = lang === 'id';
+const count = (key: string) => f.production.find((r) => r.key === key)?.count ?? 0;
+const tons = f.stamping.map((r) => r.tons);
+const robots = f.welding.filter((r) => /robot/i.test(r.name.en)).reduce((n, r) => n + r.count, 0);
+const iso = home.data.quality.badges.find((b) => b.name.startsWith('ISO'));
+const opt = (v: { id: string; en: string } | null | undefined) => (v?.[lang] ? v[lang] : undefined);
+
+const openers: Record<string, { photo: ImageMetadata; alt: string; focus: string; figures: Figure[] }> = {
+  'production-lines': {
+    photo: materialCoil,
+    alt: id ? 'Coil baja di uncoiler mengumpan ke mesin press' : 'A steel coil on an uncoiler feeding a press',
+    focus: '55% 50%',
+    figures: [
+      { value: String(count('stamping')), label: id ? `Press, ${Math.min(...tons)}–${Math.max(...tons)} ton` : `Presses, ${Math.min(...tons)}–${Math.max(...tons)} t` },
+      { value: String(count('forming')), label: 'Forming & CNC forming' },
+      { value: String(count('welding')), label: id ? `Mesin las, ${robots} robot` : `Welders, ${robots} robots` },
+      { value: String(count('tapping')), label: id ? 'Mesin tapping' : 'Tapping machines' },
+    ],
+  },
+  'tooling-engineering': {
+    photo: cncMachining,
+    alt: id ? 'Operator di CNC machining centre' : 'An operator at a CNC machining centre',
+    focus: '60% 40%',
+    figures: f.workshop.map((r) => ({ value: String(r.count), label: l(r.name, lang) })),
+  },
+  'quality-control': {
+    photo: qcRoom,
+    alt: id ? 'Ruang quality control dengan meja ukur granit' : 'The quality control room with granite surface tables',
+    focus: '50% 50%',
+    figures: iso
+      ? [
+          { value: iso.name, label: iso.number ? `No. ${iso.number}` : l(iso.detail, lang) },
+          ...(iso.since ? [{ value: String(iso.since), label: id ? 'Bersertifikat sejak' : 'Certified since' }] : []),
+        ]
+      : [],
+  },
+  'plant-support': {
+    photo: plantHall,
+    alt: id ? 'Area produksi dengan rak dan kotak part' : 'A production hall with racks and part bins',
+    focus: '50% 55%',
+    figures: [
+      { value: `${num(1.4, lang)} ha`, label: id ? 'Satu lokasi' : 'One site' },
+      { value: String(p.buildings.length || 4), label: id ? 'Gedung' : 'Buildings' },
+      ...f.support.filter((r) => /truck/i.test(r.name.en)).map((r) => ({ value: String(r.count), label: l(r.name, lang) })),
+      { value: '3', label: id ? 'Gudang: material, WIP, barang jadi' : 'Stores: material, WIP, finished goods' },
+    ],
+  },
+};
+const opener = openers[page.id] ?? { photo: materialCoil, alt: '', focus: '50% 50%', figures: [] };
+
+const scene =
+  page.id === 'production-lines'
+    ? { id: 'kapasitas', label: tf.tonnage }
+    : page.id === 'tooling-engineering'
+      ? { id: 'strip', label: tf.strip }
+      : page.id === 'plant-support' && p.buildings.length
+        ? { id: 'tata-letak', label: tf.layout }
+        : undefined;
+const toc = [...(scene ? [scene] : []), ...p.sections.map((s) => ({ id: s.key, label: l(s.title, lang) }))];
+const group = nav.find((g) => g.key === 'facilities')!;
+const here = paths.facility(lang, page.id);
+---
+
+<InnerPage
+  lang={lang}
+  title={`${l(p.title, lang)} · ${site.data.name}`}
+  description={l(p.lead, lang)}
+  crumbs={[
+    { label: t.nav.facilities, href: paths.facilities(lang) },
+    { label: l(p.title, lang), href: here },
+  ]}
+  heading={l(p.title, lang)}
+  lead={l(p.lead, lang)}
+  figures={opener.figures}
+  photo={opener.photo}
+  alt={opener.alt}
+  focus={opener.focus}
+  toc={toc}
+>
+  {page.id === 'production-lines' && <TonnageScene lang={lang} id="kapasitas" rows={f.stamping} />}
+  {page.id === 'tooling-engineering' && <StripScene lang={lang} id="strip" />}
+  {page.id === 'plant-support' && p.buildings.length > 0 && (
+    <section id="tata-letak" class="layout" aria-labelledby="tata-letak-title">
+      <div class="layout-frame">
+        <h2 id="tata-letak-title" class="layout-title">{tf.layout}</h2>
+        <p class="layout-body">{tf.layoutBody}</p>
+        <SitePlan lang={lang} buildings={p.buildings.map((b) => ({ n: b.n, uses: opt(b.uses) }))} />
+      </div>
+    </section>
+  )}
+
+  {p.sections.map((s, i) => (
+    <Section
+      id={s.key}
+      title={l(s.title, lang)}
+      body={l(s.body, lang)}
+      facts={s.facts.map((x) => ({ label: l(x.label, lang), value: l(x.value, lang) }))}
+      photos={s.photos.map((x) => ({ photo: x.photo, alt: l(x.alt, lang) }))}
+      flip={i % 2 === 1}
+      ground={i % 2 === 1 ? 'white' : 'paper'}
+    >
+      {page.id === 'production-lines' && s.key === 'welding' && (
+        <div class="sec-table">
+          <MachineTable lang={lang} caption={tf.welding} rows={f.welding.map((r) => ({ name: l(r.name, lang), count: r.count }))} />
+        </div>
+      )}
+      {page.id === 'tooling-engineering' && s.key === 'engineering' && (
+        <div class="sec-table">
+          <MachineTable lang={lang} caption={tf.workshop} rows={f.workshop.map((r) => ({ name: l(r.name, lang), detail: opt(r.detail), count: r.count }))} />
+        </div>
+      )}
+    </Section>
+  ))}
+
+  <PageNext lang={lang} links={group.links} current={here} />
+</InnerPage>
+
+<style>
+  .layout {
+    scroll-margin-top: 64px;
+    background: var(--color-paper);
+  }
+  .layout-frame {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 56px 20px;
+  }
+  .layout-title {
+    font-size: clamp(1.625rem, 1.3rem + 1.2vw, 1.875rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .layout-body {
+    margin: 12px 0 32px;
+    max-width: 40em;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  .sec-table {
+    margin-top: 28px;
+  }
+  @media (min-width: 1024px) {
+    .layout-frame {
+      padding: 80px 32px;
+    }
+  }
+</style>

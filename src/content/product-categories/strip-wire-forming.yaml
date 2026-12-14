@@ -1,0 +1,7 @@
+ref: 'Strip & wire forming'
+order: 5
+name: { id: 'Strip & wire forming', en: 'Strip & wire forming' }
+intro:
+  id: Klip, clamp, pegas, kait dan ring dari pita baja dan kawat, dibuat di mesin forming dan CNC forming.
+  en: Clips, clamps, springs, hooks and rings from steel strip and wire, made on forming and CNC forming machines.
+processes: [forming]
