@@ -11,16 +11,11 @@
  * Without JS the bar never shows; the header and the contact section still work.
  */
 import { getEntry } from 'astro:content';
-import { ui, type Lang } from '../i18n';
+import { ui } from '../i18n';
 
-interface Props {
-  lang: Lang;
-}
-
-const { lang } = Astro.props;
 const site = (await getEntry('site', 'site'))?.data;
 if (!site) throw new Error('src/content/singletons/site.yaml is missing');
-const t = ui[lang];
+const t = ui;
 const tel = site.phone.replace(/\s+/g, '');
 const sections = [
   { id: 'coil-to-delivery', label: t.pageNav.sections.flow },

@@ -2,22 +2,19 @@
 /** Products › Overview (PRD §7.10): the categories, then every part with a category filter. */
 import { Image } from 'astro:assets';
 import { getCollection, getEntry } from 'astro:content';
-import PartGallery from '../../../components/inner/PartGallery.astro';
-import { l, langPaths, ui, type Lang } from '../../../i18n';
-import InnerPage from '../../../layouts/InnerPage.astro';
-import { getProcessFigures } from '../../../lib/facility-figures';
-import { getCategories, paths } from '../../../lib/site-nav';
+import PartGallery from '../../components/inner/PartGallery.astro';
+import { ui } from '../../i18n';
+import InnerPage from '../../layouts/InnerPage.astro';
+import { getProcessFigures } from '../../lib/facility-figures';
+import { getCategories, paths } from '../../lib/site-nav';
 
-export const getStaticPaths = langPaths;
-
-const lang = Astro.params.lang as Lang;
-const t = ui[lang];
+const t = ui;
 const tp = t.pages.products;
 const [site, categories, all, processFig] = await Promise.all([
   getEntry('site', 'site'),
   getCategories(),
   getCollection('parts'),
-  getProcessFigures(lang),
+  getProcessFigures(),
 ]);
 if (!site) throw new Error('site.yaml is missing');
 const order = new Map(categories.map((c, i) => [c.id, i]));
@@ -29,12 +26,10 @@ const tray = trayIds.map((id) => parts.find((p) => p.id === id)).filter((p) => p
 
 const heading = t.nav.products;
 const lead =
-  lang === 'id'
-    ? 'Part stamping, forming dan sub-assy untuk mobil, sepeda motor, produk elektrik dan rumah tangga, serta dies, jig dan fixture buatan sendiri.'
-    : 'Stamped, formed and welded parts for cars, motorcycles, electrical products and households, plus the dies, jigs and fixtures we build ourselves.';
+  'Part stamping, forming dan sub-assy untuk mobil, sepeda motor, produk elektrik dan rumah tangga, serta dies, jig dan fixture buatan sendiri.';
 const figures = [
-  { value: String(categories.length), label: lang === 'id' ? 'Kategori produk' : 'Product categories' },
-  { value: String(parts.length), label: lang === 'id' ? 'Part di galeri' : 'Parts shown' },
+  { value: String(categories.length), label: 'Kategori produk' },
+  { value: String(parts.length), label: 'Part di galeri' },
   processFig.stamping,
   processFig.tooling,
 ];
@@ -45,14 +40,13 @@ const toc = [
 ---
 
 <InnerPage
-  lang={lang}
   title={`${heading} · ${site.data.name}`}
   description={lead}
-  crumbs={[{ label: heading, href: paths.products(lang) }]}
+  crumbs={[{ label: heading, href: paths.products }]}
   heading={heading}
   lead={lead}
   figures={figures}
-  parts={tray.map((p) => ({ photo: p.data.photo, alt: l(p.data.alt, lang) }))}
+  parts={tray.map((p) => ({ photo: p.data.photo, alt: p.data.alt }))}
   toc={toc}
 >
   <section id="kategori" class="cats" aria-labelledby="kategori-title">
@@ -63,9 +57,9 @@ const toc = [
           <li class="cat">
             <div class="cat-text">
               <h3 class="cat-name">
-                <a href={paths.category(lang, c.id)} class="cat-link">{l(c.data.name, lang)}</a>
+                <a href={paths.category(c.id)} class="cat-link">{c.data.name}</a>
               </h3>
-              <p class="cat-intro">{l(c.data.intro, lang)}</p>
+              <p class="cat-intro">{c.data.intro}</p>
             </div>
             <ul class="cat-thumbs" role="list" aria-hidden="true">
               {byCat(c.id).slice(0, 4).map((p) => (
@@ -84,7 +78,7 @@ const toc = [
     <div class="all-frame">
       <h2 id="semua-part-title" class="cats-title">{tp.browse}</h2>
       <div class="all-gallery">
-        <PartGallery lang={lang} parts={parts} categories={categories} filter />
+        <PartGallery parts={parts} categories={categories} filter />
       </div>
     </div>
   </section>

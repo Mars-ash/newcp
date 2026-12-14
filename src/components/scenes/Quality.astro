@@ -12,30 +12,29 @@
  */
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
-import { l, langTag, ui, type Lang } from '../../i18n';
+import { langTag, ui } from '../../i18n';
 
 interface Props {
-  lang: Lang;
   /** id of the element right after the scene, for the skip link */
   nextId: string;
 }
 
-const { lang, nextId } = Astro.props;
+const { nextId } = Astro.props;
 const home = (await getEntry('homeScenes', 'home-scenes'))?.data;
 if (!home) throw new Error('src/content/singletons/home-scenes.yaml is missing');
 const q = home.quality;
 const num = (i: number) => String(i + 1).padStart(2, '0');
-const t = ui[lang];
-const date = new Intl.DateTimeFormat(langTag[lang], { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const t = ui;
+const date = new Intl.DateTimeFormat(langTag, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 
 <section id="kualitas" class="q" aria-labelledby="q-title">
   <div class="q-frame">
     <header class="q-head">
-      <h2 id="q-title" class="q-heading">{l(q.heading, lang)}</h2>
+      <h2 id="q-title" class="q-heading">{q.heading}</h2>
       <div>
-        <p class="q-intro">{l(q.intro, lang)}</p>
-        <a class="q-skip" href={`#${nextId}`}>{ui[lang].quality.skip}<span aria-hidden="true"> ↓</span></a>
+        <p class="q-intro">{q.intro}</p>
+        <a class="q-skip" href={`#${nextId}`}>{ui.quality.skip}<span aria-hidden="true"> ↓</span></a>
       </div>
     </header>
 
@@ -45,13 +44,13 @@ const date = new Intl.DateTimeFormat(langTag[lang], { day: 'numeric', month: 'sh
           <figure class="q-photo">
             <Image
               src={step.photo}
-              alt={l(step.alt, lang)}
+              alt={step.alt}
               widths={[400, 640, 960, 1280]}
               sizes="(min-width: 1024px) 45vw, 100vw"
               loading="lazy"
               decoding="async"
             />
-            <figcaption class="q-cap"><span aria-hidden="true">{num(i)}</span> {l(step.title, lang)}</figcaption>
+            <figcaption class="q-cap"><span aria-hidden="true">{num(i)}</span> {step.title}</figcaption>
           </figure>
         ))}
       </div>
@@ -61,8 +60,8 @@ const date = new Intl.DateTimeFormat(langTag[lang], { day: 'numeric', month: 'sh
           <li class="q-step">
             <div class="q-step-text">
               <p class="q-num" aria-hidden="true">{num(i)}</p>
-              <h3 class="q-title">{l(step.title, lang)}</h3>
-              <p class="q-body">{l(step.body, lang)}</p>
+              <h3 class="q-title">{step.title}</h3>
+              <p class="q-body">{step.body}</p>
             </div>
           </li>
         ))}
@@ -74,7 +73,7 @@ const date = new Intl.DateTimeFormat(langTag[lang], { day: 'numeric', month: 'sh
         {q.badges.map((badge) => (
           <li class="q-badge">
             <p class="q-badge-name">{badge.name}</p>
-            <p class="q-badge-detail">{l(badge.detail, lang)}</p>
+            <p class="q-badge-detail">{badge.detail}</p>
             {(badge.since || badge.validUntil) && (
               <dl class="q-badge-facts">
                 {badge.since && (
@@ -91,7 +90,7 @@ const date = new Intl.DateTimeFormat(langTag[lang], { day: 'numeric', month: 'sh
                 )}
               </dl>
             )}
-            {badge.scope?.id && <p class="q-badge-scope">{l(badge.scope as { id: string; en: string }, lang)}</p>}
+            {badge.scope && <p class="q-badge-scope">{badge.scope}</p>}
           </li>
         ))}
       </ul>

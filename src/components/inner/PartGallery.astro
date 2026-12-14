@@ -7,23 +7,22 @@
  */
 import { Image, getImage } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { l, ui, type Lang } from '../../i18n';
+import { ui } from '../../i18n';
 import { thickness } from '../../lib/format';
 
 interface Props {
-  lang: Lang;
   parts: CollectionEntry<'parts'>[];
   categories: CollectionEntry<'productCategories'>[];
   filter?: boolean;
 }
 
-const { lang, parts, categories, filter = false } = Astro.props;
-const tp = ui[lang].pages.products;
-const catName = new Map(categories.map((c) => [c.id, l(c.data.name, lang)]));
+const { parts, categories, filter = false } = Astro.props;
+const tp = ui.pages.products;
+const catName = new Map(categories.map((c) => [c.id, c.data.name]));
 const items = await Promise.all(
   parts.map(async (p) => {
     const full = await getImage({ src: p.data.photo, width: Math.min(1400, p.data.photo.width), format: 'webp' });
-    const spec = p.data.material && p.data.thickness ? `${p.data.material} · ${thickness(p.data.thickness, p.data.wire, lang)}` : '';
+    const spec = p.data.material && p.data.thickness ? `${p.data.material} · ${thickness(p.data.thickness, p.data.wire)}` : '';
     return { p, full: full.src, spec, cutout: p.data.photo.format === 'png' };
   }),
 );
@@ -43,7 +42,7 @@ const usedCats = categories.filter((c) => parts.some((p) => p.data.category === 
       <button type="button" class="pg-chip" aria-pressed="true" data-filter="">{tp.all} <span class="tabular">{parts.length}</span></button>
       {usedCats.map((c) => (
         <button type="button" class="pg-chip" aria-pressed="false" data-filter={c.id}>
-          {l(c.data.name, lang)} <span class="tabular">{parts.filter((p) => p.data.category === c.id).length}</span>
+          {c.data.name} <span class="tabular">{parts.filter((p) => p.data.category === c.id).length}</span>
         </button>
       ))}
     </div>
@@ -56,15 +55,15 @@ const usedCats = categories.filter((c) => parts.some((p) => p.data.category === 
           type="button"
           class:list={['pg-tile', { 'is-cutout': cutout }]}
           data-full={full}
-          data-name={l(p.data.name, lang)}
+          data-name={p.data.name}
           data-spec={spec}
           data-example={p.data.example && spec ? tp.example : ''}
-          data-alt={l(p.data.alt, lang)}
+          data-alt={p.data.alt}
         >
-          <Image src={p.data.photo} alt={l(p.data.alt, lang)} widths={[320, 480, 640]} sizes="(min-width: 1024px) 300px, 50vw" class="pg-img" />
+          <Image src={p.data.photo} alt={p.data.alt} widths={[320, 480, 640]} sizes="(min-width: 1024px) 300px, 50vw" class="pg-img" />
           <span class="sr-only">{tp.enlarge}</span>
         </button>
-        <p class="pg-name">{l(p.data.name, lang)}</p>
+        <p class="pg-name">{p.data.name}</p>
         {spec && (
           <p class="pg-spec">
             <span class="tabular">{spec}</span>
@@ -78,7 +77,7 @@ const usedCats = categories.filter((c) => parts.some((p) => p.data.category === 
 
   <dialog class="pg-box" aria-label={tp.gallery}>
     <div class="pg-box-inner">
-      <img class="pg-box-img" src={items[0]?.full} alt={items[0] ? l(items[0].p.data.alt, lang) : ''} loading="lazy" decoding="async" />
+      <img class="pg-box-img" src={items[0]?.full} alt={items[0] ? items[0].p.data.alt : ''} loading="lazy" decoding="async" />
       <div class="pg-box-bar">
         <p class="pg-box-text">
           <span class="pg-box-name"></span>

@@ -4,22 +4,19 @@ import { getEntry } from 'astro:content';
 import stampingLine from '@assets/images/process/stamping-line.jpg';
 import engineering from '@assets/images/facilities/engineering.jpg';
 import plantHall from '@assets/images/facilities/plant-hall.jpg';
-import PageNext from '../../../components/inner/PageNext.astro';
-import Section from '../../../components/inner/Section.astro';
-import { l, langPaths, ui, type Lang } from '../../../i18n';
-import InnerPage from '../../../layouts/InnerPage.astro';
-import { num } from '../../../lib/format';
-import { getNav, paths } from '../../../lib/site-nav';
+import PageNext from '../../components/inner/PageNext.astro';
+import Section from '../../components/inner/Section.astro';
+import { ui } from '../../i18n';
+import InnerPage from '../../layouts/InnerPage.astro';
+import { num } from '../../lib/format';
+import { getNav, paths } from '../../lib/site-nav';
 
-export const getStaticPaths = langPaths;
-
-const lang = Astro.params.lang as Lang;
-const t = ui[lang];
+const t = ui;
 const [company, home, site, nav] = await Promise.all([
   getEntry('company', 'company'),
   getEntry('homeScenes', 'home-scenes'),
   getEntry('site', 'site'),
-  getNav(lang),
+  getNav(),
 ]);
 if (!company || !home || !site) throw new Error('company.yaml, home-scenes.yaml or site.yaml is missing');
 const c = company.data;
@@ -27,8 +24,8 @@ const tel = site.data.phone.replace(/\s+/g, '');
 const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${site.data.name}, ${site.data.address.replace(/\s+/g, ' ')}`)}`;
 
 const figures = home.data.numbers.map((n) => ({
-  value: `${n.prefix}${num(n.value, lang)}${n.unit ? ` ${n.unit}` : ''}`,
-  label: l(n.label, lang),
+  value: `${n.prefix}${num(n.value)}${n.unit ? ` ${n.unit}` : ''}`,
+  label: n.label,
 }));
 const toc = [
   { id: 'profil', label: t.pages.company.profile },
@@ -40,30 +37,29 @@ const group = nav.find((g) => g.key === 'company')!;
 ---
 
 <InnerPage
-  lang={lang}
-  title={`${l(c.title, lang)} · ${site.data.name}`}
-  description={l(c.lead, lang)}
-  crumbs={[{ label: t.nav.company, href: paths.company(lang) }]}
-  heading={l(c.title, lang)}
-  lead={l(c.lead, lang)}
+  title={`${c.title} · ${site.data.name}`}
+  description={c.lead}
+  crumbs={[{ label: t.nav.company, href: paths.company }]}
+  heading={c.title}
+  lead={c.lead}
   figures={figures}
   photo={stampingLine}
-  alt={lang === 'id' ? 'Deretan mesin press di lini stamping BMI' : "A row of presses on BMI's stamping line"}
+  alt={'Deretan mesin press di lini stamping BMI'}
   focus="30% 50%"
   toc={toc}
 >
   <Section
     id="profil"
     title={t.pages.company.profile}
-    body={c.overview.map((p) => l(p, lang))}
-    photos={[{ photo: engineering, alt: lang === 'id' ? 'Engineer merancang dies di komputer' : 'Engineers designing a die on screen' }]}
+    body={c.overview.map((p) => p)}
+    photos={[{ photo: engineering, alt: 'Engineer merancang dies di komputer' }]}
   />
 
   <Section id="motto" title={t.pages.company.motto} ground="white">
     <blockquote class="motto">
-      <p>{l(c.motto, lang)}</p>
+      <p>{c.motto}</p>
     </blockquote>
-    <p class="tagline">{l(site.data.tagline, lang)}</p>
+    <p class="tagline">{site.data.tagline}</p>
   </Section>
 
   <Section
@@ -71,11 +67,11 @@ const group = nav.find((g) => g.key === 'company')!;
     title={t.pages.company.outline}
     facts={[
       { label: t.pages.company.name, value: site.data.name },
-      ...c.outline.map((r) => ({ label: l(r.label, lang), value: l(r.value, lang) })),
+      ...c.outline.map((r) => ({ label: r.label, value: r.value })),
       { label: t.contact.address, value: site.data.address.replace(/\s*\n\s*/g, ' ') },
       { label: t.contact.phone, value: site.data.phone },
       { label: t.contact.email, value: site.data.email },
-      { label: t.contact.hours, value: l(site.data.hours, lang) },
+      { label: t.contact.hours, value: site.data.hours },
     ]}
   />
 
@@ -83,18 +79,18 @@ const group = nav.find((g) => g.key === 'company')!;
     id="lokasi"
     title={t.pages.company.site}
     body={t.pages.company.siteBody}
-    photos={[{ photo: plantHall, alt: lang === 'id' ? 'Area produksi dengan rak dan kotak part' : 'A production hall with racks and part bins' }]}
+    photos={[{ photo: plantHall, alt: 'Area produksi dengan rak dan kotak part' }]}
     flip
     ground="white"
   >
     <ul class="links" role="list">
       <li><a href={mapUrl} rel="noopener" target="_blank">{t.contact.map}</a></li>
-      <li><a href={paths.facility(lang, 'plant-support')}>{t.pages.company.plantLink}</a></li>
+      <li><a href={paths.facility('plant-support')}>{t.pages.company.plantLink}</a></li>
       <li><a href={`tel:${tel}`}>{site.data.phone}</a></li>
     </ul>
   </Section>
 
-  <PageNext lang={lang} links={group.links} current={paths.company(lang)} />
+  <PageNext links={group.links} current={paths.company} />
 </InnerPage>
 
 <style>

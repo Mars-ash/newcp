@@ -12,16 +12,15 @@
  */
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
-import { l, ui, type Lang } from '../../i18n';
+import { ui } from '../../i18n';
 import { facilityHref } from '../../lib/site-nav';
 
 interface Props {
-  lang: Lang;
   /** id of the element right after the scene, for the skip link */
   nextId: string;
 }
 
-const { lang, nextId } = Astro.props;
+const { nextId } = Astro.props;
 const home = (await getEntry('homeScenes', 'home-scenes'))?.data;
 if (!home) throw new Error('src/content/singletons/home-scenes.yaml is missing');
 const cap = home.capabilities;
@@ -31,10 +30,10 @@ const total = String(cap.panels.length).padStart(2, '0');
 <section id="kapabilitas" class="cap" aria-labelledby="cap-title" style={`--n: ${cap.panels.length}`}>
   <div class="cap-frame">
     <header class="cap-head">
-      <h2 id="cap-title" class="cap-heading">{l(cap.heading, lang)}</h2>
+      <h2 id="cap-title" class="cap-heading">{cap.heading}</h2>
       <div>
-        <p class="cap-intro">{l(cap.intro, lang)}</p>
-        <a class="cap-skip" href={`#${nextId}`}>{ui[lang].capabilities.skip}<span aria-hidden="true"> ↓</span></a>
+        <p class="cap-intro">{cap.intro}</p>
+        <a class="cap-skip" href={`#${nextId}`}>{ui.capabilities.skip}<span aria-hidden="true"> ↓</span></a>
       </div>
     </header>
 
@@ -44,7 +43,7 @@ const total = String(cap.panels.length).padStart(2, '0');
           <figure class="cap-photo">
             <Image
               src={panel.photo}
-              alt={l(panel.alt, lang)}
+              alt={panel.alt}
               widths={[480, 720, 960, 1280]}
               sizes="(min-width: 1024px) 42rem, 100vw"
               loading="lazy"
@@ -53,13 +52,13 @@ const total = String(cap.panels.length).padStart(2, '0');
           </figure>
           <div class="cap-text">
             <p class="cap-num" aria-hidden="true">{String(i + 1).padStart(2, '0')} / {total}</p>
-            <h3 class="cap-title">{l(panel.title, lang)}</h3>
-            <p class="cap-body">{l(panel.body, lang)}</p>
+            <h3 class="cap-title">{panel.title}</h3>
+            <p class="cap-body">{panel.body}</p>
             <ul class="cap-specs">
-              {panel.specs.map((spec) => <li>{l(spec, lang)}</li>)}
+              {panel.specs.map((spec) => <li>{spec}</li>)}
             </ul>
-            <a class="cap-more" href={facilityHref(lang, panel.link)}>
-              {ui[lang].capabilities.more}<span class="sr-only">: {l(panel.title, lang)}</span>
+            <a class="cap-more" href={facilityHref(panel.link)}>
+              {ui.capabilities.more}<span class="sr-only">: {panel.title}</span>
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </a>
           </div>

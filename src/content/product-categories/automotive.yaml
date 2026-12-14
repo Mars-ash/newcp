@@ -1,7 +1,5 @@
 ref: 'Komponen mobil'
 order: 1
-name: { id: 'Komponen mobil', en: 'Automotive parts' }
-intro:
-  id: Bracket jok, flange dan cone cover knalpot, ring plate dan rail, dari press stamping 30–360 ton.
-  en: Seat brackets, exhaust flanges and cone covers, ring plates and rails, from 30–360 t stamping presses.
+name: 'Komponen mobil'
+intro: Bracket jok, flange dan cone cover knalpot, ring plate dan rail, dari press stamping 30–360 ton.
 processes: [stamping, welding]

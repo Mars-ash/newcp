@@ -1,14 +1,10 @@
 ref: 'Flange segitiga'
 order: 3
 category: automotive
-name:
-  id: Flange segitiga
-  en: Triangular flange
+name: Flange segitiga
 material: 'SPHC'
 thickness: 4.5
 wire: false
 example: true
 photo: '@assets/images/products/flange-triangle.png'
-alt:
-  id: Flange segitiga dengan tiga lubang baut
-  en: Triangular flange with three bolt holes
+alt: Flange segitiga dengan tiga lubang baut

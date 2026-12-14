@@ -9,19 +9,18 @@
  * The "Download PDF" button waits for a company-profile PDF that is fit to publish.
  */
 import { getEntry } from 'astro:content';
-import { l, ui, type Lang } from '../i18n';
+import { ui } from '../i18n';
 
 interface Props {
-  lang: Lang;
   /** Added to the email subject, e.g. the product category the visitor is looking at. */
   topic?: string;
 }
 
-const { lang, topic } = Astro.props;
+const { topic } = Astro.props;
 const home = (await getEntry('homeScenes', 'home-scenes'))?.data;
 const site = (await getEntry('site', 'site'))?.data;
 if (!home || !site) throw new Error('src/content/singletons/home-scenes.yaml or site.yaml is missing');
-const t = ui[lang];
+const t = ui;
 const tel = site.phone.replace(/\s+/g, '');
 const body = t.contact.rfqBody.replace(/\n/g, '\r\n');
 const subject = topic ? `${t.contact.rfqSubject}: ${topic}` : t.contact.rfqSubject;
@@ -32,8 +31,8 @@ const checklist = home.cta.checklist;
 <section id="kontak" class="cta" aria-labelledby="cta-title">
   <div class="cta-frame">
     <div class="cta-ask">
-      <h2 id="cta-title" class="cta-title">{l(home.cta.heading, lang)}</h2>
-      <p class="cta-body">{l(home.cta.body, lang)}</p>
+      <h2 id="cta-title" class="cta-title">{home.cta.heading}</h2>
+      <p class="cta-body">{home.cta.body}</p>
       <div class="cta-actions">
         <a class="cta-primary" href={mailto}>{t.contact.rfqEmail}</a>
         <a class="cta-secondary" href={`tel:${tel}`}>{t.nav.call} <span class="tabular">{site.phone}</span></a>
@@ -52,7 +51,7 @@ const checklist = home.cta.checklist;
       <div class="cta-include">
         <p class="cta-include-title" id="cta-include-title">{t.contact.include}</p>
         <ul class="cta-include-list" aria-labelledby="cta-include-title">
-          {checklist.map((item) => <li>{l(item, lang)}</li>)}
+          {checklist.map((item) => <li>{item}</li>)}
         </ul>
       </div>
     )}

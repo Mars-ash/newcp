@@ -2,20 +2,17 @@
 /** Company › History (PRD §7.3): a vertical timeline. */
 import { getEntry } from 'astro:content';
 import formingHall from '@assets/images/facilities/forming-hall.jpg';
-import PageNext from '../../../components/inner/PageNext.astro';
-import { l, langPaths, ui, type Lang } from '../../../i18n';
-import InnerPage from '../../../layouts/InnerPage.astro';
-import { getNav, paths } from '../../../lib/site-nav';
+import PageNext from '../../components/inner/PageNext.astro';
+import { ui } from '../../i18n';
+import InnerPage from '../../layouts/InnerPage.astro';
+import { getNav, paths } from '../../lib/site-nav';
 
-export const getStaticPaths = langPaths;
-
-const lang = Astro.params.lang as Lang;
-const t = ui[lang];
+const t = ui;
 const [history, home, site, nav] = await Promise.all([
   getEntry('history', 'history'),
   getEntry('homeScenes', 'home-scenes'),
   getEntry('site', 'site'),
-  getNav(lang),
+  getNav(),
 ]);
 if (!history || !home || !site) throw new Error('history.yaml, home-scenes.yaml or site.yaml is missing');
 const h = history.data;
@@ -31,18 +28,17 @@ const group = nav.find((g) => g.key === 'company')!;
 ---
 
 <InnerPage
-  lang={lang}
-  title={`${l(h.title, lang)} · ${site.data.name}`}
-  description={l(h.lead, lang)}
+  title={`${h.title} · ${site.data.name}`}
+  description={h.lead}
   crumbs={[
-    { label: t.nav.company, href: paths.company(lang) },
-    { label: l(h.title, lang), href: paths.history(lang) },
+    { label: t.nav.company, href: paths.company },
+    { label: h.title, href: paths.history },
   ]}
-  heading={l(h.title, lang)}
-  lead={l(h.lead, lang)}
+  heading={h.title}
+  lead={h.lead}
   figures={figures}
   photo={formingHall}
-  alt={lang === 'id' ? 'Area forming BMI dengan deretan mesin' : "BMI's forming area with its row of machines"}
+  alt={'Area forming BMI dengan deretan mesin'}
   focus="50% 40%"
 >
   <section class="tl-section" aria-labelledby="timeline-title">
@@ -53,10 +49,10 @@ const group = nav.find((g) => g.key === 'company')!;
           <li class="tl-item">
             <p class="tl-year tabular" aria-hidden="true">{m.year}</p>
             <div class="tl-text">
-              {l(m.when, lang) !== String(m.year) && <p class="tl-when tabular">{l(m.when, lang)}</p>}
-              {l(m.when, lang) === String(m.year) && <p class="sr-only">{m.year}</p>}
-              <h3 class="tl-title">{l(m.title, lang)}</h3>
-              <p class="tl-body">{l(m.body, lang)}</p>
+              {m.when !== String(m.year) && <p class="tl-when tabular">{m.when}</p>}
+              {m.when === String(m.year) && <p class="sr-only">{m.year}</p>}
+              <h3 class="tl-title">{m.title}</h3>
+              <p class="tl-body">{m.body}</p>
             </div>
           </li>
         ))}
@@ -64,7 +60,7 @@ const group = nav.find((g) => g.key === 'company')!;
     </div>
   </section>
 
-  <PageNext lang={lang} links={group.links} current={paths.history(lang)} />
+  <PageNext links={group.links} current={paths.history} />
 </InnerPage>
 
 <style>

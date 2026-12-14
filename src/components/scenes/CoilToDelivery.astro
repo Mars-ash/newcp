@@ -15,27 +15,26 @@
  */
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
-import { l, ui, type Lang } from '../../i18n';
+import { ui } from '../../i18n';
 
 interface Props {
-  lang: Lang;
   /** id of the element right after the scene, for the skip link */
   nextId: string;
 }
 
-const { lang, nextId } = Astro.props;
+const { nextId } = Astro.props;
 const flow = (await getEntry('processFlow', 'process-flow'))?.data;
 if (!flow) throw new Error('src/content/singletons/process-flow.yaml is missing');
-const s = ui[lang].scene;
+const s = ui.scene;
 const rings = [56, 50, 44, 38, 32];
 ---
 
 <section id="coil-to-delivery" class="c2d" aria-labelledby="c2d-title">
   <div class="c2d-frame">
     <header class="c2d-head">
-      <h2 id="c2d-title" class="c2d-title">{l(flow.heading, lang)}</h2>
+      <h2 id="c2d-title" class="c2d-title">{flow.heading}</h2>
       <div class="c2d-aside">
-        <p class="c2d-intro">{l(flow.intro, lang)}</p>
+        <p class="c2d-intro">{flow.intro}</p>
         <a class="c2d-skip" href={`#${nextId}`}>{s.skip}<span aria-hidden="true"> ↓</span></a>
       </div>
     </header>
@@ -67,7 +66,7 @@ const rings = [56, 50, 44, 38, 32];
                   <figure class="c2d-photo">
                     <Image
                       src={step.photo}
-                      alt={l(step.alt, lang)}
+                      alt={step.alt}
                       widths={[400, 640, 960]}
                       sizes="(min-width: 1024px) 34vw, 90vw"
                       loading="eager"
@@ -77,8 +76,8 @@ const rings = [56, 50, 44, 38, 32];
                     <span class="c2d-shade" aria-hidden="true"></span>
                   </figure>
                   <p class="c2d-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
-                  <h3 class="c2d-step-title">{l(step.title, lang)}</h3>
-                  <p class="c2d-body">{l(step.body, lang)}</p>
+                  <h3 class="c2d-step-title">{step.title}</h3>
+                  <p class="c2d-body">{step.body}</p>
                 </li>
               ))}
             </ol>

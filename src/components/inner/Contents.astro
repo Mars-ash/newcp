@@ -5,17 +5,16 @@
  * the strip scrolls sideways and keeps the current item in view. Without JavaScript it is a plain
  * row of links.
  */
-import { ui, type Lang } from '../../i18n';
+import { ui } from '../../i18n';
 
 interface Props {
-  lang: Lang;
   items: { id: string; label: string }[];
 }
 
-const { lang, items } = Astro.props;
+const { items } = Astro.props;
 ---
 
-<nav class="toc" aria-label={ui[lang].onThisPage} data-toc>
+<nav class="toc" aria-label={ui.onThisPage} data-toc>
   <div class="toc-scroll">
     <ol class="toc-list">
       {items.map((x) => (

@@ -1,57 +1,23 @@
-title:
-  id: Sejarah
-  en: History
-lead:
-  id: Dua puluh tahun di lokasi yang sama di Bekasi, dengan sistem mutu bersertifikat sejak 2010.
-  en: Twenty years on the same site in Bekasi, with a certified quality system since 2010.
+title: Sejarah
+lead: Dua puluh tahun di lokasi yang sama di Bekasi, dengan sistem mutu bersertifikat sejak 2010.
 milestones:
   - year: 2005
-    when:
-      id: 26 April 2005
-      en: 26 April 2005
-    title:
-      id: BMI didirikan
-      en: BMI is founded
-    body:
-      id: Berdiri sebagai perusahaan PMDN di Bekasi, membuat part metal stamping dengan dies dan mesin press, serta mesin strip forming dan wire forming.
-      en: Founded as a domestic-investment (PMDN) company in Bekasi, making metal stamping parts with dies and presses, plus strip-forming and wire-forming machines.
+    when: 26 April 2005
+    title: BMI didirikan
+    body: Berdiri sebagai perusahaan PMDN di Bekasi, membuat part metal stamping dengan dies dan mesin press, serta mesin strip forming dan wire forming.
   - year: 2010
-    when:
-      id: 8 Juli 2010
-      en: 8 July 2010
-    title:
-      id: Sertifikasi ISO 9001 pertama
-      en: First ISO 9001 certification
-    body:
-      id: Sistem manajemen mutu BMI lolos sertifikasi ISO 9001:2008.
-      en: BMI's quality management system is certified to ISO 9001:2008.
+    when: 8 Juli 2010
+    title: Sertifikasi ISO 9001 pertama
+    body: Sistem manajemen mutu BMI lolos sertifikasi ISO 9001:2008.
   - year: 2018
-    when:
-      id: '2018'
-      en: '2018'
-    title:
-      id: Transisi ke ISO 9001:2015
-      en: Transition to ISO 9001:2015
-    body:
-      id: Sertifikasi diperbarui ke standar ISO 9001:2015.
-      en: The certification moves to the ISO 9001:2015 standard.
+    when: '2018'
+    title: Transisi ke ISO 9001:2015
+    body: Sertifikasi diperbarui ke standar ISO 9001:2015.
   - year: 2024
-    when:
-      id: 11 Juli 2024
-      en: 11 July 2024
-    title:
-      id: Sertifikasi ulang ISO 9001:2015
-      en: ISO 9001:2015 recertified
-    body:
-      id: SAI Global menerbitkan ulang sertifikat QEC27785, berlaku sampai 20 Juni 2027.
-      en: SAI Global reissues certificate QEC27785, valid until 20 June 2027.
+    when: 11 Juli 2024
+    title: Sertifikasi ulang ISO 9001:2015
+    body: SAI Global menerbitkan ulang sertifikat QEC27785, berlaku sampai 20 Juni 2027.
   - year: 2025
-    when:
-      id: '2025'
-      en: '2025'
-    title:
-      id: Sertifikat SNI 9369:2025
-      en: SNI 9369:2025 certificate
-    body:
-      id: Sertifikat produk SPPT-SNI diterbitkan, berlaku sampai 26 Oktober 2029.
-      en: An SPPT-SNI product certificate is issued, valid until 26 October 2029.
+    when: '2025'
+    title: Sertifikat SNI 9369:2025
+    body: Sertifikat produk SPPT-SNI diterbitkan, berlaku sampai 26 Oktober 2029.

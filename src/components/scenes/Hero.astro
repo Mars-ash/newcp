@@ -14,18 +14,13 @@
  */
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
-import { l, ui, type Lang } from '../../i18n';
+import { ui } from '../../i18n';
 
-interface Props {
-  lang: Lang;
-}
-
-const { lang } = Astro.props;
 const home = (await getEntry('homeScenes', 'home-scenes'))?.data;
 const site = (await getEntry('site', 'site'))?.data;
 if (!home || !site) throw new Error('src/content/singletons/home-scenes.yaml or site.yaml is missing');
 const hero = home.hero;
-const t = ui[lang];
+const t = ui;
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -34,7 +29,7 @@ const t = ui[lang];
       <div class="hero-photo">
         <Image
           src={hero.photo}
-          alt={l(hero.alt, lang)}
+          alt={hero.alt}
           widths={[640, 960, 1280, 1920, 2400]}
           sizes="100vw"
           loading="eager"
@@ -45,13 +40,13 @@ const t = ui[lang];
     </div>
 
     <div class="hero-content">
-      <h1 id="hero-title" class="hero-title">{l(hero.title, lang)}</h1>
-      <p class="hero-lead">{l(hero.lead, lang)}</p>
+      <h1 id="hero-title" class="hero-title">{hero.title}</h1>
+      <p class="hero-lead">{hero.lead}</p>
       <div class="hero-actions">
         <a href="#kontak" class="hero-rfq">{t.nav.rfq}</a>
         <a href="#coil-to-delivery" class="hero-flow">{t.hero.flowLink}<span aria-hidden="true">&nbsp;↓</span></a>
       </div>
-      <p class="hero-tagline">{l(site.tagline, lang)}</p>
+      <p class="hero-tagline">{site.tagline}</p>
     </div>
   </div>
 </section>

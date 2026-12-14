@@ -1,14 +1,10 @@
 ref: 'Bracket dengan mur las'
 order: 2
 category: sub-assy
-name:
-  id: Bracket dengan mur las
-  en: Bracket with weld nut
+name: Bracket dengan mur las
 material: 'SPHC'
 thickness: 3.2
 wire: false
 example: true
 photo: '@assets/images/products/welded-bracket-nut.jpg'
-alt:
-  id: Bracket L dengan mur yang dilas
-  en: L bracket with a welded nut
+alt: Bracket L dengan mur yang dilas

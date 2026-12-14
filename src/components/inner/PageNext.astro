@@ -1,16 +1,15 @@
 ---
 /** Previous and next page within a menu group, above the quotation block. */
-import { ui, type Lang } from '../../i18n';
+import { ui } from '../../i18n';
 
 interface Props {
-  lang: Lang;
   links: { label: string; href: string }[];
   /** The current page's href, as it appears in `links`. */
   current: string;
 }
 
-const { lang, links, current } = Astro.props;
-const t = ui[lang].pages;
+const { links, current } = Astro.props;
+const t = ui.pages;
 const i = links.findIndex((x) => x.href === current);
 const prev = i > 0 ? links[i - 1] : undefined;
 const next = i >= 0 && i < links.length - 1 ? links[i + 1] : undefined;

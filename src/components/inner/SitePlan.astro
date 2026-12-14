@@ -4,15 +4,14 @@
  * buildings, numbered, with no floor-plan detail (PRD §7.9). The legend beside it carries the
  * words, so nothing in the drawing has to be read at phone size.
  */
-import { ui, type Lang } from '../../i18n';
+import { ui } from '../../i18n';
 
 interface Props {
-  lang: Lang;
   buildings: { n: number; uses?: string }[];
 }
 
-const { lang, buildings } = Astro.props;
-const t = ui[lang].pages.facilities;
+const { buildings } = Astro.props;
+const t = ui.pages.facilities;
 const known = new Set(buildings.filter((b) => b.uses).map((b) => b.n));
 // Building outlines and label points, in the drawing's own units.
 const shapes: Record<number, { d: string; x: number; y: number }> = {
@@ -25,7 +24,7 @@ const shapes: Record<number, { d: string; x: number; y: number }> = {
 
 <figure class="plan">
   <svg viewBox="0 0 650 450" role="img" aria-labelledby="plan-title" class="plan-svg">
-    <title id="plan-title">{lang === 'id' ? 'Denah sederhana lokasi BMI: empat gedung di lahan 1,4 hektare' : "Simple plan of BMI's site: four buildings on 1.4 ha"}</title>
+    <title id="plan-title">{'Denah sederhana lokasi BMI: empat gedung di lahan 1,4 hektare'}</title>
     <path d="M9 362L82 107H150L159 114L510 11L645 26V442H9Z" class="plan-site" />
     <path d="M349 289H367V330H349Z" class="plan-link" />
     {Object.entries(shapes).map(([n, s]) => (

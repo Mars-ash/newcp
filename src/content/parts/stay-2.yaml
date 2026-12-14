@@ -1,14 +1,10 @@
 ref: 'Stay'
 order: 6
 category: motorcycle
-name:
-  id: Stay
-  en: Stay
+name: Stay
 material: 'SPHC'
 thickness: 2.0
 wire: false
 example: true
 photo: '@assets/images/products/stay-2.jpg'
-alt:
-  id: Stay dengan dua kaki
-  en: Stay with two legs
+alt: Stay dengan dua kaki

@@ -1,14 +1,10 @@
 ref: 'Rail'
 order: 10
 category: automotive
-name:
-  id: Rail
-  en: Rail
+name: Rail
 material: 'SPCC'
 thickness: 1.2
 wire: false
 example: true
 photo: '@assets/images/products/rail-1.jpg'
-alt:
-  id: Rail panjang dengan lubang
-  en: Long rail with holes
+alt: Rail panjang dengan lubang

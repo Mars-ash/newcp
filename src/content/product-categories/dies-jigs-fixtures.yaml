@@ -1,7 +1,5 @@
 ref: 'Dies, jig & fixture'
 order: 7
-name: { id: 'Dies, jig & fixture', en: 'Dies, jigs & fixtures' }
-intro:
-  id: Dies progressive dan single, jig inspeksi dan fixture las, dibuat sesuai pesanan di workshop BMI.
-  en: Progressive and single dies, inspection jigs and welding fixtures, made to order in BMI's workshop.
+name: 'Dies, jig & fixture'
+intro: Dies progressive dan single, jig inspeksi dan fixture las, dibuat sesuai pesanan di workshop BMI.
 processes: [tooling]

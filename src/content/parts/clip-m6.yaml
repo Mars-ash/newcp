@@ -1,14 +1,10 @@
 ref: 'Clip M6 R4'
 order: 1
 category: strip-wire-forming
-name:
-  id: Clip M6 R4
-  en: Clip M6 R4
+name: Clip M6 R4
 material: 'SK5'
 thickness: 0.6
 wire: false
 example: true
 photo: '@assets/images/products/clip-m6.jpg'
-alt:
-  id: Dua clip M6, hitam dan polos
-  en: Two M6 clips, black and plain
+alt: Dua clip M6, hitam dan polos

@@ -1,10 +1,6 @@
 ref: 'Jig inspeksi'
 order: 5
 category: dies-jigs-fixtures
-name:
-  id: Jig inspeksi
-  en: Inspection jig
+name: Jig inspeksi
 photo: '@assets/images/products/inspection-jig-2.jpg'
-alt:
-  id: Jig inspeksi untuk bracket
-  en: Inspection jig for a bracket
+alt: Jig inspeksi untuk bracket

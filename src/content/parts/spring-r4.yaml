@@ -1,14 +1,10 @@
 ref: 'Spring R4'
 order: 3
 category: strip-wire-forming
-name:
-  id: Spring R4
-  en: Spring R4
+name: Spring R4
 material: 'SK5'
 thickness: 0.5
 wire: false
 example: true
 photo: '@assets/images/products/spring-r4.jpg'
-alt:
-  id: Dua spring R4
-  en: Two R4 springs
+alt: Dua spring R4

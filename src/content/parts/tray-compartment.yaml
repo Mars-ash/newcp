@@ -1,14 +1,10 @@
 ref: 'Food tray bersekat'
 order: 1
 category: food-tray
-name:
-  id: Food tray bersekat
-  en: Compartment tray
+name: Food tray bersekat
 material: 'SUS304'
 thickness: 0.6
 wire: false
 example: true
 photo: '@assets/images/products/tray-compartment.png'
-alt:
-  id: Food tray lima sekat
-  en: Five-compartment tray
+alt: Food tray lima sekat

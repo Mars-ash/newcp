@@ -1,14 +1,10 @@
 ref: 'Rail'
 order: 11
 category: automotive
-name:
-  id: Rail
-  en: Rail
+name: Rail
 material: 'SPCC'
 thickness: 1.6
 wire: false
 example: true
 photo: '@assets/images/products/rail-3.png'
-alt:
-  id: Rail panjang dengan ujung bertingkat
-  en: Long rail with stepped ends
+alt: Rail panjang dengan ujung bertingkat

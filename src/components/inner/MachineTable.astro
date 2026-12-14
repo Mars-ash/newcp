@@ -1,16 +1,15 @@
 ---
 /** A machine table: name, detail, count, and a total row computed from the rows. */
-import { ui, type Lang } from '../../i18n';
+import { ui } from '../../i18n';
 
 interface Props {
-  lang: Lang;
   caption: string;
   rows: { name: string; detail?: string; count?: number; href?: string }[];
   total?: boolean;
 }
 
-const { lang, caption, rows, total = true } = Astro.props;
-const t = ui[lang].pages.facilities;
+const { caption, rows, total = true } = Astro.props;
+const t = ui.pages.facilities;
 const counted = rows.every((r) => typeof r.count === 'number');
 const sum = rows.reduce((n, r) => n + (r.count ?? 0), 0);
 ---

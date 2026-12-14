@@ -8,13 +8,11 @@
  */
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
-import type { Lang } from '../../i18n';
 import Breadcrumbs from '../Breadcrumbs.astro';
 
 export type Figure = { value: string; label: string };
 
 interface Props {
-  lang: Lang;
   crumbs: { label: string; href: string }[];
   title: string;
   lead: string;
@@ -26,7 +24,7 @@ interface Props {
   parts?: { photo: ImageMetadata; alt: string }[];
 }
 
-const { lang, crumbs, title, lead, figures = [], photo, alt = '', focus = '60% 50%', parts = [] } = Astro.props;
+const { crumbs, title, lead, figures = [], photo, alt = '', focus = '60% 50%', parts = [] } = Astro.props;
 const isCutout = (p: ImageMetadata) => p.format === 'png';
 ---
 
@@ -48,7 +46,7 @@ const isCutout = (p: ImageMetadata) => p.format === 'png';
 
   <div class="op-frame">
     <div class="op-text">
-      <Breadcrumbs lang={lang} items={crumbs} tone="graphite" />
+      <Breadcrumbs items={crumbs} tone="graphite" />
       <h1 id="page-title" class="op-title">{title}</h1>
       <p class="op-lead">{lead}</p>
       {figures.length > 0 && (

@@ -1,14 +1,10 @@
 ref: 'Stay'
 order: 1
 category: motorcycle
-name:
-  id: Stay
-  en: Stay
+name: Stay
 material: 'SPHC'
 thickness: 2.3
 wire: false
 example: true
 photo: '@assets/images/products/stay-slot.png'
-alt:
-  id: Stay dengan lubang oval
-  en: Stay with an oval slot
+alt: Stay dengan lubang oval

@@ -3,52 +3,47 @@
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import weldingRobot from '@assets/images/process/welding-robot.jpg';
-import MachineTable from '../../../components/inner/MachineTable.astro';
-import { l, langPaths, ui, type Lang } from '../../../i18n';
-import InnerPage from '../../../layouts/InnerPage.astro';
-import { num } from '../../../lib/format';
-import { getFacilityPages, paths } from '../../../lib/site-nav';
+import MachineTable from '../../components/inner/MachineTable.astro';
+import { ui } from '../../i18n';
+import InnerPage from '../../layouts/InnerPage.astro';
+import { num } from '../../lib/format';
+import { getFacilityPages, paths } from '../../lib/site-nav';
 
-export const getStaticPaths = langPaths;
-
-const lang = Astro.params.lang as Lang;
-const t = ui[lang];
+const t = ui;
 const tf = t.pages.facilities;
 const [facilities, site, pages] = await Promise.all([getEntry('facilities', 'facilities'), getEntry('site', 'site'), getFacilityPages()]);
 if (!facilities || !site) throw new Error('facilities.yaml or site.yaml is missing');
 const f = facilities.data;
 const sum = (rows: { count: number }[]) => rows.reduce((n, r) => n + r.count, 0);
 const lineHref: Record<string, string> = {
-  stamping: `${paths.facility(lang, 'production-lines')}#progressive`,
-  forming: `${paths.facility(lang, 'production-lines')}#forming`,
-  welding: `${paths.facility(lang, 'production-lines')}#welding`,
-  tapping: `${paths.facility(lang, 'production-lines')}#tapping`,
-  handlebar: `${paths.facility(lang, 'production-lines')}#handlebar`,
+  stamping: `${paths.facility('production-lines')}#progressive`,
+  forming: `${paths.facility('production-lines')}#forming`,
+  welding: `${paths.facility('production-lines')}#welding`,
+  tapping: `${paths.facility('production-lines')}#tapping`,
+  handlebar: `${paths.facility('production-lines')}#handlebar`,
 };
 
 const figures = [
-  { value: `${num(1.4, lang)} ha`, label: lang === 'id' ? 'Satu lokasi di Bekasi' : 'One site in Bekasi' },
-  { value: '4', label: lang === 'id' ? 'Gedung' : 'Buildings' },
-  { value: String(sum(f.production)), label: lang === 'id' ? 'Mesin produksi' : 'Production machines' },
-  { value: String(sum(f.workshop)), label: lang === 'id' ? 'Mesin workshop dies' : 'Die-workshop machines' },
+  { value: `${num(1.4)} ha`, label: 'Satu lokasi di Bekasi' },
+  { value: '4', label: 'Gedung' },
+  { value: String(sum(f.production)), label: 'Mesin produksi' },
+  { value: String(sum(f.workshop)), label: 'Mesin workshop dies' },
 ];
 const toc = [
   { id: 'halaman', label: tf.pages },
   { id: 'mesin', label: tf.machines },
 ];
-const opt = (v: { id: string; en: string } | null | undefined) => (v?.[lang] ? v[lang] : undefined);
 ---
 
 <InnerPage
-  lang={lang}
-  title={`${l(f.title, lang)} · ${site.data.name}`}
-  description={l(f.lead, lang)}
-  crumbs={[{ label: t.nav.facilities, href: paths.facilities(lang) }]}
-  heading={l(f.title, lang)}
-  lead={l(f.lead, lang)}
+  title={`${f.title} · ${site.data.name}`}
+  description={f.lead}
+  crumbs={[{ label: t.nav.facilities, href: paths.facilities }]}
+  heading={f.title}
+  lead={f.lead}
   figures={figures}
   photo={weldingRobot}
-  alt={lang === 'id' ? 'Sel robot las MIG dengan meja putar' : 'A MIG robot cell with a turntable'}
+  alt={'Sel robot las MIG dengan meja putar'}
   focus="55% 45%"
   toc={toc}
 >
@@ -63,10 +58,10 @@ const opt = (v: { id: string; en: string } | null | undefined) => (v?.[lang] ? v
               {cover && <Image src={cover.photo} alt="" widths={[320, 640]} sizes="(min-width: 1024px) 320px, 100vw" class="fp-photo" />}
               <div class="fp-text">
                 <h3 class="fp-name">
-                  <a href={paths.facility(lang, p.id)} class="fp-link">{l(p.data.title, lang)}</a>
+                  <a href={paths.facility(p.id)} class="fp-link">{p.data.title}</a>
                 </h3>
-                <p class="fp-lead">{l(p.data.lead, lang)}</p>
-                <p class="fp-summary">{l(p.data.summary, lang)}</p>
+                <p class="fp-lead">{p.data.lead}</p>
+                <p class="fp-summary">{p.data.summary}</p>
               </div>
               <svg aria-hidden="true" viewBox="0 0 24 24" class="fp-arrow"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </li>
@@ -82,25 +77,23 @@ const opt = (v: { id: string; en: string } | null | undefined) => (v?.[lang] ? v
       <div class="mach-grid">
         <div class="mach-main">
           <MachineTable
-            lang={lang}
             caption={tf.production}
-            rows={f.production.map((r) => ({ name: l(r.name, lang), detail: opt(r.detail), count: r.count, href: lineHref[r.key] }))}
+            rows={f.production.map((r) => ({ name: r.name, detail: r.detail, count: r.count, href: lineHref[r.key] }))}
           />
         </div>
         <div class="mach-side">
           <MachineTable
-            lang={lang}
             caption={tf.workshop}
-            rows={f.workshop.map((r) => ({ name: l(r.name, lang), detail: opt(r.detail), count: r.count }))}
+            rows={f.workshop.map((r) => ({ name: r.name, detail: r.detail, count: r.count }))}
           />
-          <MachineTable lang={lang} caption={tf.support} rows={f.support.map((r) => ({ name: l(r.name, lang), detail: opt(r.detail), count: r.count }))} total={false} />
+          <MachineTable caption={tf.support} rows={f.support.map((r) => ({ name: r.name, detail: r.detail, count: r.count }))} total={false} />
         </div>
         <div class="mach-measuring">
           <h3 class="mach-sub">{tf.measuring}</h3>
           <ul class="mach-list" role="list">
-            {f.measuring.map((m) => <li>{l(m.name, lang)}</li>)}
+            {f.measuring.map((m) => <li>{m.name}</li>)}
           </ul>
-          <a href={paths.facility(lang, 'quality-control')} class="mach-more">{lang === 'id' ? 'Lihat measuring & quality control' : 'See measuring & quality control'}</a>
+          <a href={paths.facility('quality-control')} class="mach-more">{'Lihat measuring & quality control'}</a>
         </div>
       </div>
     </div>

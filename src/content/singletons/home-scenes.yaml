@@ -1,218 +1,114 @@
-numbersHeading:
-  id: BMI dalam angka
-  en: BMI in numbers
+numbersHeading: BMI dalam angka
 numbers:
   - value: 2005
     prefix: ''
     unit: ''
-    label:
-      id: Tahun berdiri, di Bekasi
-      en: Founded in Bekasi
+    label: Tahun berdiri, di Bekasi
   - value: 120
     prefix: ±
     unit: ''
-    label:
-      id: Karyawan
-      en: Employees
+    label: Karyawan
   - value: 1.4
     prefix: ''
     unit: ha
-    label:
-      id: Luas lahan pabrik
-      en: Factory site
+    label: Luas lahan pabrik
   - value: 32
     prefix: ''
     unit: ''
-    label:
-      id: Mesin press stamping, 30–360 ton
-      en: Stamping presses, 30–360 tons
+    label: Mesin press stamping, 30–360 ton
 capabilities:
-  heading:
-    id: Dari press sampai dies, dikerjakan sendiri
-    en: From presses to dies, all in-house
-  intro:
-    id: Part dibentuk, disambung dan diberi ulir di lini sendiri, dengan dies dan jig buatan workshop sendiri.
-    en: Parts are formed, joined and threaded on our own lines, with dies and jigs built in our own workshop.
+  heading: Dari press sampai dies, dikerjakan sendiri
+  intro: Part dibentuk, disambung dan diberi ulir di lini sendiri, dengan dies dan jig buatan workshop sendiri.
   panels:
-    - title:
-        id: Stamping
-        en: Stamping
-      body:
-        id: Lini progressive, tandem dan manual untuk part otomotif, motor, elektrik dan rumah tangga, ukuran kecil sampai menengah.
-        en: Progressive, tandem and manual lines for automotive, motorcycle, electrical and household parts, small to medium size.
+    - title: Stamping
+      body: Lini progressive, tandem dan manual untuk part otomotif, motor, elektrik dan rumah tangga, ukuran kecil sampai menengah.
       specs:
-        - id: 32 mesin press
-          en: 32 presses
-        - id: 30–360 ton
-          en: 30–360 tons
-        - id: 200 T ×10, 110 T ×9
-          en: 200 T ×10, 110 T ×9
+        - 32 mesin press
+        - 30–360 ton
+        - 200 T ×10, 110 T ×9
       photo: '@assets/images/capabilities/stamping-press.jpg'
-      alt:
-        id: Operator bekerja di mesin press stamping
-        en: Operator working at a stamping press
+      alt: Operator bekerja di mesin press stamping
       link: stamping
-    - title:
-        id: Forming & wire forming
-        en: Forming & wire forming
-      body:
-        id: Mesin forming dan CNC forming membuat clip, clamp dan spring, ditambah lini wire forming untuk part kawat.
-        en: Forming and CNC forming machines make clips, clamps and springs, plus a wire-forming line for wire parts.
+    - title: Forming & wire forming
+      body: Mesin forming dan CNC forming membuat clip, clamp dan spring, ditambah lini wire forming untuk part kawat.
       specs:
-        - id: 12 mesin forming
-          en: 12 forming machines
-        - id: Lini wire forming
-          en: Wire-forming line
-        - id: 'Lini stang: 6 mesin'
-          en: 'Handlebars: 6 machines'
+        - 12 mesin forming
+        - Lini wire forming
+        - 'Lini stang: 6 mesin'
       photo: '@assets/images/capabilities/wire-forming.jpg'
-      alt:
-        id: Mesin CNC wire forming dengan lengan pembentuk melingkar
-        en: CNC wire-forming machine with its ring of forming slides
+      alt: Mesin CNC wire forming dengan lengan pembentuk melingkar
       link: forming
-    - title:
-        id: Welding
-        en: Welding
-      body:
-        id: Las MIG dan TIG, manual maupun robot, serta spot welding untuk menyambung part menjadi sub-assy.
-        en: MIG and TIG welding, manual and robotic, plus spot welding to join parts into sub-assemblies.
+    - title: Welding
+      body: Las MIG dan TIG, manual maupun robot, serta spot welding untuk menyambung part menjadi sub-assy.
       specs:
-        - id: 12 mesin las
-          en: 12 welding machines
-        - id: MIG · TIG · spot
-          en: MIG · TIG · spot
-        - id: Robot MIG & TIG
-          en: MIG & TIG robots
-        - id: Spot 35 & 50 kVA
-          en: Spot 35 & 50 kVA
+        - 12 mesin las
+        - MIG · TIG · spot
+        - Robot MIG & TIG
+        - Spot 35 & 50 kVA
       photo: '@assets/images/capabilities/tig-robot.jpg'
-      alt:
-        id: Robot las TIG dengan jig di meja kerja
-        en: TIG welding robot with a fixture on its table
+      alt: Robot las TIG dengan jig di meja kerja
       link: welding
-    - title:
-        id: Tapping & sub-assy
-        en: Tapping & sub-assembly
-      body:
-        id: Ulir dibuat langsung pada part di mesin tapping, lalu part dirakit menjadi sub-assy.
-        en: Threads are cut straight into the part on tapping machines, then parts are assembled into sub-assemblies.
+    - title: Tapping & sub-assy
+      body: Ulir dibuat langsung pada part di mesin tapping, lalu part dirakit menjadi sub-assy.
       specs:
-        - id: 9 mesin tapping
-          en: 9 tapping machines
-        - id: Part sub-assy
-          en: Sub-assembly parts
+        - 9 mesin tapping
+        - Part sub-assy
       photo: '@assets/images/capabilities/tapping.jpg'
-      alt:
-        id: Mesin tapping dengan bak berisi part
-        en: Tapping machine with a bin of parts
+      alt: Mesin tapping dengan bak berisi part
       link: tapping
-    - title:
-        id: Dies, jig & fixture
-        en: Dies, jigs & fixtures
-      body:
-        id: Dirancang bagian engineering dan dibuat di workshop sendiri, untuk produksi BMI maupun pesanan pelanggan.
-        en: Designed by our engineers and built in our own workshop, for BMI's own production and to customer order.
+    - title: Dies, jig & fixture
+      body: Dirancang bagian engineering dan dibuat di workshop sendiri, untuk produksi BMI maupun pesanan pelanggan.
       specs:
-        - id: CNC machining 2
-          en: CNC machining 2
-        - id: Wire cut 2
-          en: Wire cut 2
-        - id: Milling 5
-          en: Milling 5
-        - id: Grinding 6
-          en: Grinding 6
+        - CNC machining 2
+        - Wire cut 2
+        - Milling 5
+        - Grinding 6
       photo: '@assets/images/capabilities/cnc-machining.jpg'
-      alt:
-        id: Operator di CNC machining centre
-        en: Operator at the CNC machining centre
+      alt: Operator di CNC machining centre
       link: tooling
 hero:
-  title:
-    id: Metal stamping dan forming untuk part otomotif, motor dan elektrik.
-    en: Metal stamping and forming for automotive, motorcycle and electrical parts.
-  lead:
-    id: Press 30–360 ton, welding, tapping dan dies buatan sendiri, di Bekasi sejak 2005.
-    en: 30–360 ton presses, welding, tapping and in-house dies, in Bekasi since 2005.
+  title: Metal stamping dan forming untuk part otomotif, motor dan elektrik.
+  lead: Press 30–360 ton, welding, tapping dan dies buatan sendiri, di Bekasi sejak 2005.
   photo: '@assets/images/home/press-floor.jpg'
-  alt:
-    id: Lantai produksi lini stamping progresif BMI
-    en: BMI's progressive stamping line on the production floor
+  alt: Lantai produksi lini stamping progresif BMI
 quality:
-  heading:
-    id: Kualitas yang bisa diukur
-    en: Quality you can measure
-  intro:
-    id: Dimensi part diperiksa dengan CMM dan lengan ukur portabel, lalu dicek lagi di inspection line sebelum dikirim.
-    en: Part dimensions are measured on a CMM and a portable measuring arm, then checked again on the inspection line before shipping.
+  heading: Kualitas yang bisa diukur
+  intro: Dimensi part diperiksa dengan CMM dan lengan ukur portabel, lalu dicek lagi di inspection line sebelum dikirim.
   steps:
-    - title:
-        id: CMM
-        en: CMM
-      body:
-        id: Mesin ukur koordinat untuk memeriksa dimensi part dan jig terhadap gambar teknik.
-        en: A coordinate measuring machine that checks part and jig dimensions against the drawing.
+    - title: CMM
+      body: Mesin ukur koordinat untuk memeriksa dimensi part dan jig terhadap gambar teknik.
       photo: '@assets/images/quality/cmm.jpg'
-      alt:
-        id: Mesin ukur koordinat (CMM) di ruang pengukuran
-        en: Coordinate measuring machine (CMM) in the measuring room
-    - title:
-        id: Lengan ukur Hexagon
-        en: Hexagon measuring arm
-      body:
-        id: Lengan ukur portabel untuk mengukur bentuk tiga dimensi part dan jig.
-        en: A portable measuring arm for checking the three-dimensional form of parts and jigs.
+      alt: Mesin ukur koordinat (CMM) di ruang pengukuran
+    - title: Lengan ukur Hexagon
+      body: Lengan ukur portabel untuk mengukur bentuk tiga dimensi part dan jig.
       photo: '@assets/images/quality/measuring-arm.jpg'
-      alt:
-        id: Lengan ukur portabel Hexagon di samping laptop pengukuran
-        en: Hexagon portable measuring arm next to the measuring laptop
-    - title:
-        id: Inspection line
-        en: Inspection line
-      body:
-        id: Part dicek dengan jig inspeksi, kaliper dan mikrometer sebelum dikemas.
-        en: Parts are checked with inspection jigs, calipers and micrometers before packing.
+      alt: Lengan ukur portabel Hexagon di samping laptop pengukuran
+    - title: Inspection line
+      body: Part dicek dengan jig inspeksi, kaliper dan mikrometer sebelum dikemas.
       photo: '@assets/images/quality/inspection-line.jpg'
-      alt:
-        id: Operator memeriksa part di meja inspection line
-        en: Operators checking parts at the inspection line
+      alt: Operator memeriksa part di meja inspection line
   badges:
     - name: ISO 9001:2015
-      detail:
-        id: SAI Global · No. QEC27785
-        en: SAI Global · No. QEC27785
+      detail: SAI Global · No. QEC27785
       issuer: SAI Global (JAS-ANZ, KAN)
       number: QEC27785
       since: 2010
       validUntil: 2027-06-20
-      scope:
-        id: Metal stamping dan proses pendukungnya untuk komponen mekanis otomotif dan elektronik, termasuk pembuatan dies dan tools.
-        en: Metal stamping and supporting processes for mechanical components of automotive and electronic, including manufacturing of dies and tools.
+      scope: Metal stamping dan proses pendukungnya untuk komponen mekanis otomotif dan elektronik, termasuk pembuatan dies dan tools.
     - name: SNI 9369:2025
-      detail:
-        id: Sertifikat produk SPPT-SNI
-        en: SPPT-SNI product certificate
+      detail: Sertifikat produk SPPT-SNI
       issuer: LSPro PT Solusi Sertifikasi Nasional Indonesia
       number: 1 00925 1 102025
       since: 2025
       validUntil: 2029-10-26
 part:
-  heading:
-    id: Satu part, dari semua sisi
-    en: One part, from every side
-  body:
-    id: Bracket buatan BMI, dalam 3D.
-    en: A bracket made by BMI, in 3D.
+  heading: Satu part, dari semua sisi
+  body: Bracket buatan BMI, dalam 3D.
   poster: '@assets/images/part/poster.png'
-  alt:
-    id: Render 3D bracket dengan deretan lubang
-    en: 3D render of a bracket with a row of holes
+  alt: Render 3D bracket dengan deretan lubang
 trustedBy:
-  heading:
-    id: Dipercaya oleh
-    en: Trusted by
-  note:
-    id: Pelanggan langsung BMI
-    en: BMI's direct customers
+  heading: Dipercaya oleh
+  note: Pelanggan langsung BMI
   names:
     - PT Yutaka Manufacturing Indonesia
     - PT Toyota Boshoku Indonesia
@@ -223,18 +119,10 @@ trustedBy:
     - PT Menara Terus Makmur
     - PT IRC Inoac Indonesia
 cta:
-  heading:
-    id: Punya gambar atau sampel part?
-    en: Have a drawing or a sample part?
-  body:
-    id: Kirim gambar teknik atau sampelnya ke tim kami untuk penawaran harga.
-    en: Send us the drawing or the sample and we will quote for it.
+  heading: Punya gambar atau sampel part?
+  body: Kirim gambar teknik atau sampelnya ke tim kami untuk penawaran harga.
   checklist:
-    - id: Gambar teknik atau foto sampel part
-      en: Technical drawing or photos of the sample part
-    - id: Material dan tebal
-      en: Material and thickness
-    - id: Perkiraan jumlah per bulan atau per tahun
-      en: Expected quantity per month or per year
-    - id: Target waktu
-      en: Target date
+    - Gambar teknik atau foto sampel part
+    - Material dan tebal
+    - Perkiraan jumlah per bulan atau per tahun
+    - Target waktu

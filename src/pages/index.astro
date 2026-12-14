@@ -1,0 +1,35 @@
+---
+/**
+ * Home: the full scroll story (PRD §7.1). Sections alternate light and dark:
+ * H1 hero → H2 numbers (paper) → H3 flow (graphite) → H4 capabilities (paper) →
+ * H5 quality + H6 3D part (graphite) → H7 customers (paper) → H8 CTA (graphite), then the footer.
+ * PageNav: the Call / Request a Quotation bar, section index and progress line for this long page.
+ */
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactCta from '../components/ContactCta.astro';
+import PageNav from '../components/PageNav.astro';
+import Capabilities from '../components/scenes/Capabilities.astro';
+import CoilToDelivery from '../components/scenes/CoilToDelivery.astro';
+import Hero from '../components/scenes/Hero.astro';
+import Numbers from '../components/scenes/Numbers.astro';
+import Part3D from '../components/scenes/Part3D.astro';
+import Quality from '../components/scenes/Quality.astro';
+import TrustedBy from '../components/scenes/TrustedBy.astro';
+
+
+const site = (await getEntry('site', 'site'))!.data;
+const hero = (await getEntry('homeScenes', 'home-scenes'))!.data.hero;
+---
+
+<BaseLayout title={`${site.name} · ${hero.title}`} description={hero.lead}>
+  <Hero />
+  <Numbers />
+  <CoilToDelivery nextId="kapabilitas" />
+  <Capabilities nextId="kualitas" />
+  <Quality nextId="part-3d" />
+  <Part3D model="/models/part.glb" nextId="pelanggan" />
+  <TrustedBy />
+  <ContactCta />
+  <PageNav />
+</BaseLayout>

@@ -9,19 +9,14 @@
  * Screen readers get the final figure only (.sr-only); the counting copy is aria-hidden.
  */
 import { getEntry } from 'astro:content';
-import { l, langTag, type Lang } from '../../i18n';
+import { langTag } from '../../i18n';
 
-interface Props {
-  lang: Lang;
-}
-
-const { lang } = Astro.props;
 const home = (await getEntry('homeScenes', 'home-scenes'))?.data;
 if (!home) throw new Error('src/content/singletons/home-scenes.yaml is missing');
 
 const figures = home.numbers.map((n) => {
   const decimals = (String(n.value).split('.')[1] ?? '').length;
-  const text = new Intl.NumberFormat(langTag[lang], {
+  const text = new Intl.NumberFormat(langTag, {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
     useGrouping: false,
@@ -32,11 +27,11 @@ const figures = home.numbers.map((n) => {
 
 <section id="angka" class="num" aria-labelledby="num-title">
   <div class="num-frame">
-    <h2 id="num-title" class="num-title">{l(home.numbersHeading, lang)}</h2>
+    <h2 id="num-title" class="num-title">{home.numbersHeading}</h2>
     <dl class="num-list">
       {figures.map((f) => (
         <div class="num-item">
-          <dt class="num-label">{l(f.label, lang)}</dt>
+          <dt class="num-label">{f.label}</dt>
           <dd class="num-value">
             <span class="sr-only">{`${f.prefix}${f.text}${f.unit ? ` ${f.unit}` : ''}`}</span>
             <span class="num-show" aria-hidden="true">
@@ -174,12 +169,11 @@ const figures = home.numbers.map((n) => {
 
   if (root) {
     const thisYear = new Date().getFullYear();
-    const lang = document.documentElement.lang;
     const counters = Array.from(root.querySelectorAll<HTMLElement>('.num-item')).map((item) => {
       const out = item.querySelector<HTMLElement>('.num-live')!;
       const to = Number(out.dataset.value);
       const decimals = Number(out.dataset.decimals);
-      const fmt = new Intl.NumberFormat(lang, {
+      const fmt = new Intl.NumberFormat('id-ID', {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals,
         useGrouping: false,

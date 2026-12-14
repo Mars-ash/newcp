@@ -1,14 +1,10 @@
 ref: 'Elbow las'
 order: 6
 category: sub-assy
-name:
-  id: Elbow las
-  en: Welded elbow
+name: Elbow las
 material: 'SUS409L'
 thickness: 1.5
 wire: false
 example: true
 photo: '@assets/images/products/weld-elbow.png'
-alt:
-  id: Elbow pipa hasil pengelasan
-  en: Welded pipe elbow
+alt: Elbow pipa hasil pengelasan

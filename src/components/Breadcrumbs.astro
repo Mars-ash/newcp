@@ -3,19 +3,18 @@
  * Where the reader stands (PRD §13.1). The last item is the current page and is not a link.
  * Also emits schema.org BreadcrumbList for search results.
  */
-import { ui, type Lang } from '../i18n';
+import { ui } from '../i18n';
 import { paths } from '../lib/site-nav';
 
 interface Props {
-  lang: Lang;
   /** Ancestors and the current page, without Home (added here). */
   items: { label: string; href: string }[];
   /** On dark grounds. */
   tone?: 'paper' | 'graphite';
 }
 
-const { lang, items, tone = 'paper' } = Astro.props;
-const trail = [{ label: ui[lang].nav.home, href: paths.home(lang) }, ...items];
+const { items, tone = 'paper' } = Astro.props;
+const trail = [{ label: ui.nav.home, href: paths.home }, ...items];
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -28,7 +27,7 @@ const jsonLd = {
 };
 ---
 
-<nav aria-label={ui[lang].breadcrumb} class:list={['crumbs', `crumbs-${tone}`]}>
+<nav aria-label={ui.breadcrumb} class:list={['crumbs', `crumbs-${tone}`]}>
   <ol>
     {trail.map((x, i) =>
       i < trail.length - 1 ? (

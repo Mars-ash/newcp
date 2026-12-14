@@ -1,14 +1,10 @@
 ref: 'Stay'
 order: 5
 category: motorcycle
-name:
-  id: Stay
-  en: Stay
+name: Stay
 material: 'SPHC'
 thickness: 2.3
 wire: false
 example: true
 photo: '@assets/images/products/stay-1.jpg'
-alt:
-  id: Stay dengan bibir tekuk
-  en: Stay with a bent lip
+alt: Stay dengan bibir tekuk

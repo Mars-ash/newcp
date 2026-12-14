@@ -1,25 +1,20 @@
 ---
 /**
- * Site header (PRD §6.1, §13.1): Company ▾ · Facilities ▾ · Products ▾ · Contact · [RFQ] · ID|EN.
+ * Site header (PRD §6.1, §13.1): Company ▾ · Facilities ▾ · Products ▾ · Contact · [RFQ].
  * The menus are <details> elements, so they open without JavaScript; the script only adds
- * one-open-at-a-time, Escape and click-outside. Under 1024 px the menu moves into a drawer
- * and the language switch moves with it, leaving the phone and the RFQ button in the bar.
+ * one-open-at-a-time, Escape and click-outside. Under 1024 px the menu moves into a drawer,
+ * leaving the phone and the RFQ button in the bar.
  */
 import { getEntry } from 'astro:content';
-import { locales, switchLangPath, ui, type Lang } from '../i18n';
+import { ui } from '../i18n';
 import { getNav, paths } from '../lib/site-nav';
 
-interface Props {
-  lang: Lang;
-}
-
-const { lang } = Astro.props;
 const site = (await getEntry('site', 'site'))?.data;
 if (!site) throw new Error('src/content/singletons/site.yaml is missing');
 
-const t = ui[lang];
+const t = ui;
 const tel = site.phone.replace(/\s+/g, '');
-const groups = await getNav(lang);
+const groups = await getNav();
 const here = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const isActive = (href: string) => here === href;
 const inGroup = (links: { href: string }[]) => links.some((x) => isActive(x.href));
@@ -27,7 +22,7 @@ const inGroup = (links: { href: string }[]) => links.some((x) => isActive(x.href
 
 <header class="hdr">
   <div class="hdr-bar">
-    <a href={paths.home(lang)} class="hdr-brand" aria-current={isActive(paths.home(lang)) ? 'page' : undefined}>
+    <a href={paths.home} class="hdr-brand" aria-current={isActive(paths.home) ? 'page' : undefined}>
       <span class="hdr-mark">BMI</span>
       <span class="hdr-legal">{site.name}</span>
     </a>
@@ -64,21 +59,6 @@ const inGroup = (links: { href: string }[]) => links.some((x) => isActive(x.href
         <span class="sr-only">{t.nav.call}</span>
       </a>
 
-      <nav aria-label={t.langSwitch.label} class="hdr-lang">
-        {locales.map((code, i) => (
-          <>
-            {i > 0 && <span aria-hidden="true" class="hdr-lang-sep">|</span>}
-            {code === lang ? (
-              <span aria-current="true" class="hdr-lang-now">{code.toUpperCase()}</span>
-            ) : (
-              <a href={switchLangPath(Astro.url.pathname, code)} hreflang={code} lang={code} class="hdr-lang-link">
-                <span aria-hidden="true">{code.toUpperCase()}</span>
-                <span class="sr-only">{t.langSwitch.other}</span>
-              </a>
-            )}
-          </>
-        ))}
-      </nav>
 
       <a href={paths.rfq} class="hdr-rfq">{t.nav.rfq}</a>
 
@@ -110,17 +90,6 @@ const inGroup = (links: { href: string }[]) => links.some((x) => isActive(x.href
               </section>
             ))}
             <a href={paths.rfq} class="hdr-sheet-link hdr-sheet-contact">{t.nav.contact}</a>
-          </nav>
-          <nav aria-label={t.langSwitch.label} class="hdr-sheet-lang">
-            {locales.map((code) =>
-              code === lang ? (
-                <span aria-current="true" class="hdr-sheet-lang-now">{code === 'id' ? 'Bahasa Indonesia' : 'English'}</span>
-              ) : (
-                <a href={switchLangPath(Astro.url.pathname, code)} hreflang={code} lang={code} class="hdr-sheet-lang-link">
-                  {code === 'id' ? 'Bahasa Indonesia' : 'English'}
-                </a>
-              ),
-            )}
           </nav>
         </div>
       </details>
@@ -270,33 +239,6 @@ const inGroup = (links: { href: string }[]) => links.some((x) => isActive(x.href
   .hdr-tel-number {
     display: none;
   }
-  .hdr-lang {
-    display: none;
-    align-items: center;
-    height: 44px;
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-  }
-  .hdr-lang-sep {
-    padding-inline: 2px;
-    color: var(--color-muted);
-  }
-  .hdr-lang-now {
-    padding-inline: 6px;
-    font-weight: 500;
-  }
-  .hdr-lang-link {
-    display: inline-flex;
-    align-items: center;
-    height: 44px;
-    padding-inline: 6px;
-    color: var(--color-muted);
-    text-underline-offset: 4px;
-  }
-  .hdr-lang-link:hover {
-    color: var(--color-brand);
-    text-decoration: underline;
-  }
   .hdr-rfq {
     display: inline-flex;
     align-items: center;
@@ -393,32 +335,7 @@ const inGroup = (links: { href: string }[]) => links.some((x) => isActive(x.href
   .hdr-sheet-contact {
     border-bottom: 1px solid var(--color-rule);
   }
-  .hdr-sheet-lang {
-    display: flex;
-    gap: 24px;
-    padding-top: 20px;
-  }
-  .hdr-sheet-lang-now,
-  .hdr-sheet-lang-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: 0.9375rem;
-  }
-  .hdr-sheet-lang-now {
-    font-weight: 600;
-  }
-  .hdr-sheet-lang-link {
-    color: var(--color-muted);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
 
-  @media (min-width: 640px) {
-    .hdr-lang {
-      display: flex;
-    }
-  }
   @media (min-width: 1024px) {
     .hdr-bar {
       gap: 20px;

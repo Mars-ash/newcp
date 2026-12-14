@@ -4,51 +4,50 @@
  * quotation email that names the category. Dies, Jigs & Fixtures also gets its make-to-order steps.
  */
 import { getCollection, getEntry } from 'astro:content';
-import PageNext from '../../../components/inner/PageNext.astro';
-import PartGallery from '../../../components/inner/PartGallery.astro';
-import { l, locales, ui, type Lang } from '../../../i18n';
-import InnerPage from '../../../layouts/InnerPage.astro';
-import { getProcessFigures } from '../../../lib/facility-figures';
-import { getCategories, getNav, paths } from '../../../lib/site-nav';
+import PageNext from '../../components/inner/PageNext.astro';
+import PartGallery from '../../components/inner/PartGallery.astro';
+import { ui } from '../../i18n';
+import InnerPage from '../../layouts/InnerPage.astro';
+import { getProcessFigures } from '../../lib/facility-figures';
+import { getCategories, getNav, paths } from '../../lib/site-nav';
 
 export async function getStaticPaths() {
   const categories = await getCategories();
-  return locales.flatMap((lang) => categories.map((category) => ({ params: { lang, category: category.id }, props: { category } })));
+  return categories.map((category) => ({ params: { category: category.id }, props: { category } }));
 }
 
 const { category } = Astro.props;
-const lang = Astro.params.lang as Lang;
-const t = ui[lang];
+const t = ui;
 const tp = t.pages.products;
 const [site, categories, all, facilityPages, nav, processFig] = await Promise.all([
   getEntry('site', 'site'),
   getCategories(),
   getCollection('parts'),
   getCollection('facilityPages'),
-  getNav(lang),
-  getProcessFigures(lang),
+  getNav(),
+  getProcessFigures(),
 ]);
 if (!site) throw new Error('site.yaml is missing');
 const c = category.data;
-const name = l(c.name, lang);
+const name = c.name;
 const parts = all.filter((p) => p.data.category === category.id).sort((a, b) => a.data.order - b.data.order);
 const isTooling = category.id === 'dies-jigs-fixtures';
 
 // Where each process is described on the Facilities pages.
 const sectionTitle = (page: string, key: string) => {
   const s = facilityPages.find((p) => p.id === page)?.data.sections.find((x) => x.key === key);
-  return s ? l(s.title, lang) : key;
+  return s ? s.title : key;
 };
 const processLinks = {
-  stamping: { label: sectionTitle('production-lines', 'progressive'), href: `${paths.facility(lang, 'production-lines')}#progressive` },
-  forming: { label: sectionTitle('production-lines', 'forming'), href: `${paths.facility(lang, 'production-lines')}#forming` },
-  welding: { label: sectionTitle('production-lines', 'welding'), href: `${paths.facility(lang, 'production-lines')}#welding` },
-  tapping: { label: sectionTitle('production-lines', 'tapping'), href: `${paths.facility(lang, 'production-lines')}#tapping` },
-  tooling: { label: tp.toolingLink, href: paths.facility(lang, 'tooling-engineering') },
+  stamping: { label: sectionTitle('production-lines', 'progressive'), href: `${paths.facility('production-lines')}#progressive` },
+  forming: { label: sectionTitle('production-lines', 'forming'), href: `${paths.facility('production-lines')}#forming` },
+  welding: { label: sectionTitle('production-lines', 'welding'), href: `${paths.facility('production-lines')}#welding` },
+  tapping: { label: sectionTitle('production-lines', 'tapping'), href: `${paths.facility('production-lines')}#tapping` },
+  tooling: { label: tp.toolingLink, href: paths.facility('tooling-engineering') },
 };
 // What a buyer would quote: how many parts are shown, and the machines this category is made on.
 const figures = [
-  { value: String(parts.length), label: lang === 'id' ? 'Part di galeri' : 'Parts shown' },
+  { value: String(parts.length), label: 'Part di galeri' },
   ...c.processes.map((key) => processFig[key]),
 ].slice(0, 4);
 const toc = [
@@ -57,21 +56,20 @@ const toc = [
   { id: 'dibuat-di', label: tp.process },
 ];
 const group = nav.find((g) => g.key === 'products')!;
-const here = paths.category(lang, category.id);
+const here = paths.category(category.id);
 ---
 
 <InnerPage
-  lang={lang}
   title={`${name} · ${site.data.name}`}
-  description={l(c.intro, lang)}
+  description={c.intro}
   crumbs={[
-    { label: t.nav.products, href: paths.products(lang) },
+    { label: t.nav.products, href: paths.products },
     { label: name, href: here },
   ]}
   heading={name}
-  lead={l(c.intro, lang)}
+  lead={c.intro}
   figures={figures}
-  parts={parts.slice(0, 4).map((p) => ({ photo: p.data.photo, alt: l(p.data.alt, lang) }))}
+  parts={parts.slice(0, 4).map((p) => ({ photo: p.data.photo, alt: p.data.alt }))}
   toc={toc}
   topic={name}
 >
@@ -79,7 +77,7 @@ const here = paths.category(lang, category.id);
     <div class="block-frame">
       <h2 id="galeri-title" class="block-title">{tp.gallery}</h2>
       <div class="block-body">
-        <PartGallery lang={lang} parts={parts} categories={categories} />
+        <PartGallery parts={parts} categories={categories} />
       </div>
     </div>
   </section>
@@ -116,7 +114,7 @@ const here = paths.category(lang, category.id);
     </div>
   </section>
 
-  <PageNext lang={lang} links={group.links} current={here} />
+  <PageNext links={group.links} current={here} />
 </InnerPage>
 
 <style>

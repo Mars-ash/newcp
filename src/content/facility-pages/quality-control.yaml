@@ -1,78 +1,48 @@
 ref: 'Measuring & quality control'
 order: 3
-title:
-  id: Measuring & quality control
-  en: Measuring & quality control
-lead:
-  id: Part diukur dengan CMM dan lengan ukur Hexagon, lalu dicek lagi di inspection line sebelum dikirim.
-  en: Parts are measured on a CMM and a Hexagon arm, then checked again on the inspection line before they ship.
-summary:
-  id: Departemen QC, CMM, lengan ukur Hexagon, profile projector, alat ukur tangan, inspection line.
-  en: QC department, CMM, Hexagon arm, profile projector, hand gauges, inspection line.
+title: Measuring & quality control
+lead: Part diukur dengan CMM dan lengan ukur Hexagon, lalu dicek lagi di inspection line sebelum dikirim.
+summary: Departemen QC, CMM, lengan ukur Hexagon, profile projector, alat ukur tangan, inspection line.
 sections:
   - key: department
-    title:
-      id: Departemen quality control
-      en: Quality control department
-    body:
-      id: Ruang QC memegang alat ukur dan jig inspeksi, dan menjadi tempat pengukuran part pertama dari setiap dies.
-      en: The QC room holds the measuring equipment and inspection jigs, and is where the first parts from every die are measured.
+    title: Departemen quality control
+    body: Ruang QC memegang alat ukur dan jig inspeksi, dan menjadi tempat pengukuran part pertama dari setiap dies.
     photos:
       - photo: '@assets/images/facilities/qc-room.jpg'
-        alt: { id: 'Ruang quality control dengan meja ukur granit', en: 'The quality control room with granite surface tables' }
+        alt: 'Ruang quality control dengan meja ukur granit'
       - photo: '@assets/images/facilities/qc-staff.jpg'
-        alt: { id: 'Staf QC mengukur part', en: 'QC staff measuring a part' }
+        alt: 'Staf QC mengukur part'
   - key: cmm
-    title:
-      id: CMM
-      en: CMM
-    body:
-      id: Coordinate measuring machine mengukur dimensi dan posisi lubang part terhadap gambar teknik.
-      en: The coordinate measuring machine checks a part's dimensions and hole positions against the drawing.
+    title: CMM
+    body: Coordinate measuring machine mengukur dimensi dan posisi lubang part terhadap gambar teknik.
     photos:
       - photo: '@assets/images/facilities/cmm.jpg'
-        alt: { id: 'Coordinate measuring machine', en: 'A coordinate measuring machine' }
+        alt: 'Coordinate measuring machine'
   - key: arm
-    title:
-      id: Lengan ukur portabel Hexagon
-      en: Hexagon portable measuring arm
-    body:
-      id: Lengan ukur portabel memeriksa part dan jig langsung di tempat, termasuk part besar.
-      en: The portable arm measures parts and jigs where they are, including large parts.
+    title: Lengan ukur portabel Hexagon
+    body: Lengan ukur portabel memeriksa part dan jig langsung di tempat, termasuk part besar.
     photos:
       - photo: '@assets/images/facilities/measuring-arm.jpg'
-        alt: { id: 'Lengan ukur Hexagon dengan laptop', en: 'A Hexagon measuring arm with a laptop' }
+        alt: 'Lengan ukur Hexagon dengan laptop'
   - key: gauges
-    title:
-      id: Profile projector dan alat ukur tangan
-      en: Profile projector and hand gauges
-    body:
-      id: Profil part dicek dengan profile projector. Height gauge, micrometer, dial indicator dan jangka sorong dipakai untuk pengecekan rutin.
-      en: Part profiles are checked on a profile projector. Height gauges, micrometers, dial indicators and calipers are used for routine checks.
+    title: Profile projector dan alat ukur tangan
+    body: Profil part dicek dengan profile projector. Height gauge, micrometer, dial indicator dan jangka sorong dipakai untuk pengecekan rutin.
     photos:
       - photo: '@assets/images/facilities/profile-projector.jpg'
-        alt: { id: 'Profile projector', en: 'A profile projector' }
+        alt: 'Profile projector'
       - photo: '@assets/images/facilities/hand-gauges.jpg'
-        alt: { id: 'Height gauge, micrometer dan jangka sorong', en: 'Height gauges, micrometers and calipers' }
+        alt: 'Height gauge, micrometer dan jangka sorong'
   - key: line
-    title:
-      id: Inspection line
-      en: Inspection line
-    body:
-      id: Sebelum dikemas, part dicek di inspection line oleh operator dengan jig dan standar visual.
-      en: Before packing, parts are checked on the inspection line by operators using jigs and visual standards.
+    title: Inspection line
+    body: Sebelum dikemas, part dicek di inspection line oleh operator dengan jig dan standar visual.
     photos:
       - photo: '@assets/images/facilities/inspection-line.jpg'
-        alt: { id: 'Operator memeriksa part di inspection line', en: 'Operators checking parts on the inspection line' }
+        alt: 'Operator memeriksa part di inspection line'
       - photo: '@assets/images/facilities/final-check.jpg'
-        alt: { id: 'Pemeriksaan akhir part', en: 'Final check of parts' }
+        alt: 'Pemeriksaan akhir part'
   - key: jigs
-    title:
-      id: Jig dan fixture inspeksi
-      en: Inspection jigs and fixtures
-    body:
-      id: Jig inspeksi buatan sendiri mengecek posisi lubang dan bentuk part dengan cepat di lini.
-      en: In-house inspection jigs check hole positions and part shape quickly on the line.
+    title: Jig dan fixture inspeksi
+    body: Jig inspeksi buatan sendiri mengecek posisi lubang dan bentuk part dengan cepat di lini.
     photos:
       - photo: '@assets/images/facilities/inspection-jig-2.jpg'
-        alt: { id: 'Jig inspeksi dengan klem', en: 'An inspection jig with toggle clamps' }
+        alt: 'Jig inspeksi dengan klem'

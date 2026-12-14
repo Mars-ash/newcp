@@ -11,22 +11,8 @@ import keystatic from '@keystatic/astro';
 export default defineConfig({
   site: 'https://bintangmatrixindonesia.com',
 
-  i18n: {
-    locales: ['id', 'en'],
-    defaultLocale: 'id',
-    routing: { prefixDefaultLocale: true },
-  },
-
-  // The root has no page of its own: it sends visitors to the Indonesian home.
-  redirects: { '/': '/id/' },
-
-  integrations: [
-    react(),
-    keystatic(),
-    sitemap({
-      i18n: { defaultLocale: 'id', locales: { id: 'id', en: 'en' } },
-    }),
-  ],
+  // Indonesian only since 2026-12-14; the old /id/ and /en/ addresses redirect (src/pages/id, src/pages/en).
+  integrations: [react(), keystatic(), sitemap()],
 
   adapter: vercel(),
 

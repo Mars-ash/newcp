@@ -1,7 +1,5 @@
 ref: 'Food tray'
 order: 6
-name: { id: 'Food tray', en: 'Food trays' }
-intro:
-  id: Wadah bersekat dan tutupnya dari baja tahan karat, dibentuk dengan stamping manual.
-  en: Compartment trays and their covers in stainless steel, formed by manual stamping.
+name: 'Food tray'
+intro: Wadah bersekat dan tutupnya dari baja tahan karat, dibentuk dengan stamping manual.
 processes: [stamping]

@@ -7,16 +7,11 @@
  * slides away while they read forward, and stays away once the quotation block is on screen.
  * Keyboard focus on it keeps it shown. Without JS it never shows.
  */
-import { ui, type Lang } from '../../i18n';
+import { ui } from '../../i18n';
 
-interface Props {
-  lang: Lang;
-}
-
-const { lang } = Astro.props;
 ---
 
-<button type="button" class="totop" data-totop aria-label={ui[lang].nav.toTop}>
+<button type="button" class="totop" data-totop aria-label={ui.nav.toTop}>
   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
 </button>
 

@@ -1,14 +1,10 @@
 ref: 'Band'
 order: 3
 category: motorcycle
-name:
-  id: Band
-  en: Band
+name: Band
 material: 'SPCC'
 thickness: 1.6
 wire: false
 example: true
 photo: '@assets/images/products/band.png'
-alt:
-  id: Band knalpot dengan mur las
-  en: Exhaust band with a welded nut
+alt: Band knalpot dengan mur las

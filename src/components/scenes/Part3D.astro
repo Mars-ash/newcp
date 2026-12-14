@@ -9,16 +9,15 @@
  */
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
-import { l, ui, type Lang } from '../../i18n';
+import { ui } from '../../i18n';
 
 interface Props {
-  lang: Lang;
   model: string;
   /** id of the element right after the scene, for the skip link */
   nextId: string;
 }
 
-const { lang, model, nextId } = Astro.props;
+const { model, nextId } = Astro.props;
 const home = (await getEntry('homeScenes', 'home-scenes'))?.data;
 if (!home) throw new Error('src/content/singletons/home-scenes.yaml is missing');
 const part = home.part;
@@ -27,16 +26,16 @@ const part = home.part;
 <section id="part-3d" class="p3d" data-model={model} aria-labelledby="p3d-title">
   <div class="p3d-sticky">
     <div class="p3d-text">
-      <h2 id="p3d-title" class="p3d-title">{l(part.heading, lang)}</h2>
-      <p class="p3d-body">{l(part.body, lang)}</p>
-      <p class="p3d-hint">{ui[lang].part.hint}</p>
-      <a class="p3d-skip" href={`#${nextId}`}>{ui[lang].part.skip}<span aria-hidden="true"> ↓</span></a>
+      <h2 id="p3d-title" class="p3d-title">{part.heading}</h2>
+      <p class="p3d-body">{part.body}</p>
+      <p class="p3d-hint">{ui.part.hint}</p>
+      <a class="p3d-skip" href={`#${nextId}`}>{ui.part.skip}<span aria-hidden="true"> ↓</span></a>
     </div>
     <div class="p3d-stage">
       <Image
         class="p3d-poster"
         src={part.poster}
-        alt={l(part.alt, lang)}
+        alt={part.alt}
         widths={[480, 800, 1200, 1460]}
         sizes="(min-width: 1024px) 50vw, 100vw"
         loading="lazy"

@@ -1,57 +1,23 @@
-heading:
-  id: Dari coil sampai pengiriman
-  en: From coil to delivery
-intro:
-  id: Semua tahap dikerjakan di satu lokasi seluas 1,4 hektare di Bekasi, dari bahan baku sampai part siap kirim.
-  en: Every stage runs on one 1.4-hectare site in Bekasi, from raw material to parts ready to ship.
+heading: Dari coil sampai pengiriman
+intro: Semua tahap dikerjakan di satu lokasi seluas 1,4 hektare di Bekasi, dari bahan baku sampai part siap kirim.
 steps:
-  - title:
-      id: Material
-      en: Material
-    body:
-      id: Coil baja dari gudang material dipasang di uncoiler, lalu diumpankan feeder ke mesin press.
-      en: Steel coil from the material store goes on the uncoiler, and the feeder takes it into the press.
+  - title: Material
+    body: Coil baja dari gudang material dipasang di uncoiler, lalu diumpankan feeder ke mesin press.
     photo: '@assets/images/process/material-coil.jpg'
-    alt:
-      id: Coil baja terpasang di uncoiler, mengumpan ke mesin press
-      en: Steel coil on an uncoiler feeding a press
-  - title:
-      id: Stamping
-      en: Stamping
-    body:
-      id: 32 mesin press 30–360 ton membentuk part dengan dies progressive, tandem dan manual.
-      en: 32 presses from 30 to 360 tons form parts with progressive, tandem and manual dies.
+    alt: Coil baja terpasang di uncoiler, mengumpan ke mesin press
+  - title: Stamping
+    body: 32 mesin press 30–360 ton membentuk part dengan dies progressive, tandem dan manual.
     photo: '@assets/images/process/stamping-line.jpg'
-    alt:
-      id: Lini stamping progresif dengan deretan mesin press
-      en: Progressive stamping line with a row of presses
-  - title:
-      id: Welding & tapping
-      en: Welding & tapping
-    body:
-      id: Sub-assy disambung dengan las MIG, TIG dan spot, manual maupun robot, lalu diberi ulir di mesin tapping.
-      en: Sub-assemblies are joined by MIG, TIG and spot welding, manual and robotic, then threaded on tapping machines.
+    alt: Lini stamping progresif dengan deretan mesin press
+  - title: Welding & tapping
+    body: Sub-assy disambung dengan las MIG, TIG dan spot, manual maupun robot, lalu diberi ulir di mesin tapping.
     photo: '@assets/images/process/welding-robot.jpg'
-    alt:
-      id: Robot las di meja putar sel welding
-      en: Welding robot at a rotary-table welding cell
-  - title:
-      id: Final check
-      en: Final check
-    body:
-      id: Part diperiksa di inspection line dengan jig inspeksi dan alat ukur sebelum dikemas.
-      en: Parts are checked on the inspection line with inspection jigs and gauges before packing.
+    alt: Robot las di meja putar sel welding
+  - title: Final check
+    body: Part diperiksa di inspection line dengan jig inspeksi dan alat ukur sebelum dikemas.
     photo: '@assets/images/process/final-check.jpg'
-    alt:
-      id: Operator memeriksa part di inspection line
-      en: Operators checking parts on the inspection line
-  - title:
-      id: Delivery
-      en: Delivery
-    body:
-      id: Barang jadi disimpan di gudang finish good dan dikirim dengan armada truk sendiri.
-      en: Finished goods wait in the finished-goods store and leave on BMI's own trucks.
+    alt: Operator memeriksa part di inspection line
+  - title: Delivery
+    body: Barang jadi disimpan di gudang finish good dan dikirim dengan armada truk sendiri.
     photo: '@assets/images/process/finished-goods.jpg'
-    alt:
-      id: Rak barang jadi di gudang finish good
-      en: Racks of finished goods in the finished-goods store
+    alt: Rak barang jadi di gudang finish good

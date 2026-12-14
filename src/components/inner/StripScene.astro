@@ -10,15 +10,14 @@
 import { Image } from 'astro:assets';
 import strip from '@assets/images/facilities/die-strip.jpg';
 import part from '@assets/images/products/bracket-progressive.png';
-import { ui, type Lang } from '../../i18n';
+import { ui } from '../../i18n';
 
 interface Props {
-  lang: Lang;
   id: string;
 }
 
-const { lang, id } = Astro.props;
-const t = ui[lang].pages.facilities;
+const { id } = Astro.props;
+const t = ui.pages.facilities;
 const PITCH = 97 / 924;
 const centers = [94, 191, 288, 385, 482, 579, 676, 773, 870].map((x) => x / 924);
 ---
@@ -39,7 +38,7 @@ const centers = [94, 191, 288, 385, 482, 579, 676, 773, 870].map((x) => x / 924)
           <div class="strip-track" style={`--pitch: ${PITCH}`}>
             <Image
               src={strip}
-              alt={lang === 'id' ? 'Strip baja dari dies progressive, part terbentuk bertahap dari kiri ke kanan' : 'A steel strip from a progressive die, the part forming step by step from left to right'}
+              alt={'Strip baja dari dies progressive, part terbentuk bertahap dari kiri ke kanan'}
               widths={[924]}
               class="strip-img"
             />
@@ -53,7 +52,7 @@ const centers = [94, 191, 288, 385, 482, 579, 676, 773, 870].map((x) => x / 924)
         </div>
 
         <figure class="strip-part">
-          <Image src={part} alt={lang === 'id' ? 'Bracket yang sudah jadi dari strip ini' : 'The finished bracket from this strip'} widths={[240, 400]} sizes="200px" class="strip-part-img" />
+          <Image src={part} alt={'Bracket yang sudah jadi dari strip ini'} widths={[240, 400]} sizes="200px" class="strip-part-img" />
           <figcaption>{t.finished}</figcaption>
         </figure>
       </div>

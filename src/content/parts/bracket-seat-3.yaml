@@ -1,14 +1,10 @@
 ref: 'Bracket'
 order: 5
 category: automotive
-name:
-  id: Bracket
-  en: Bracket
+name: Bracket
 material: 'SPCC'
 thickness: 2.0
 wire: false
 example: true
 photo: '@assets/images/products/bracket-seat-3.png'
-alt:
-  id: Bracket dengan rib dan kaki
-  en: Bracket with ribs and legs
+alt: Bracket dengan rib dan kaki

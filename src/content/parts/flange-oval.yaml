@@ -1,14 +1,10 @@
 ref: 'Flange'
 order: 2
 category: automotive
-name:
-  id: Flange
-  en: Flange
+name: Flange
 material: 'SPHC'
 thickness: 3.2
 wire: false
 example: true
 photo: '@assets/images/products/flange-oval.png'
-alt:
-  id: Flange oval dengan leher tarik
-  en: Oval flange with a drawn neck
+alt: Flange oval dengan leher tarik

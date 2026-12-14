@@ -1,14 +1,10 @@
 ref: 'Clip R4'
 order: 2
 category: strip-wire-forming
-name:
-  id: Clip R4
-  en: Clip R4
+name: Clip R4
 material: 'SK5'
 thickness: 0.5
 wire: false
 example: true
 photo: '@assets/images/products/clip-r4.jpg'
-alt:
-  id: Clip R4
-  en: Clip R4
+alt: Clip R4

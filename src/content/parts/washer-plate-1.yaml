@@ -1,14 +1,10 @@
 ref: 'Ring plate'
 order: 8
 category: automotive
-name:
-  id: Ring plate
-  en: Ring plate
+name: Ring plate
 material: 'SPCC'
 thickness: 1.6
 wire: false
 example: true
 photo: '@assets/images/products/washer-plate-1.png'
-alt:
-  id: Ring plate dengan tiga dimple
-  en: Ring plate with three dimples
+alt: Ring plate dengan tiga dimple

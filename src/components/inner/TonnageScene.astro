@@ -8,19 +8,21 @@
  * Reduced motion and no JavaScript: the full chart, no runway.
  * Marks: 24px columns, 4px rounded tops, square at the baseline; one hairline baseline.
  */
-import { ui, type Lang } from '../../i18n';
+import { ui } from '../../i18n';
 
 interface Props {
-  lang: Lang;
   id: string;
   rows: { tons: number; count: number }[];
 }
 
-const { lang, id, rows } = Astro.props;
-const t = ui[lang].pages.facilities;
+const { id, rows } = Astro.props;
+const t = ui.pages.facilities;
 const sorted = [...rows].sort((a, b) => a.tons - b.tons);
 const max = Math.max(...sorted.map((r) => r.count));
 const total = sorted.reduce((n, r) => n + r.count, 0);
+// Written from the table, so the sentence follows every edit to it in Keystatic.
+const busiest = [...sorted].sort((a, b) => b.count - a.count || b.tons - a.tons).slice(0, 2).map((r) => `${r.tons} ton`);
+const body = `${total} press dari ${sorted[0].tons} sampai ${sorted.at(-1)!.tons} ton. Kelas terbanyak ${busiest.join(' dan ')}.`;
 ---
 
 <section id={id} class="ton" aria-labelledby={`${id}-title`} data-ton>
@@ -29,7 +31,7 @@ const total = sorted.reduce((n, r) => n + r.count, 0);
       <div class="ton-frame">
         <div class="ton-text">
           <h2 id={`${id}-title`} class="ton-title">{t.tonnage}</h2>
-          <p class="ton-body">{t.tonnageBody}</p>
+          <p class="ton-body">{body}</p>
           <p class="ton-total"><span class="tabular">{total}</span> {t.units}</p>
         </div>
         <ol class="ton-chart" role="list" style={`--cols: ${sorted.length}`}>
@@ -44,7 +46,7 @@ const total = sorted.reduce((n, r) => n + r.count, 0);
             </li>
           ))}
         </ol>
-        <p class="ton-axis" aria-hidden="true">{lang === 'id' ? 'Kapasitas press (ton)' : 'Press capacity (t)'}</p>
+        <p class="ton-axis" aria-hidden="true">{'Kapasitas press (ton)'}</p>
       </div>
     </div>
   </div>

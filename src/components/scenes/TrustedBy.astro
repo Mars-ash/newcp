@@ -7,13 +7,8 @@
  * Narrower screens, reduced motion and no JS: the names wrap as a static block.
  */
 import { getEntry } from 'astro:content';
-import { l, type Lang } from '../../i18n';
 
-interface Props {
-  lang: Lang;
-}
 
-const { lang } = Astro.props;
 const home = (await getEntry('homeScenes', 'home-scenes'))?.data;
 if (!home) throw new Error('src/content/singletons/home-scenes.yaml is missing');
 const tb = home.trustedBy;
@@ -25,8 +20,8 @@ const split = (name: string) => (/^PT\s/i.test(name) ? ['PT', name.slice(3)] : [
 
 <section id="pelanggan" class="tb" aria-labelledby="tb-title">
   <div class="tb-head">
-    <h2 id="tb-title" class="tb-title">{l(tb.heading, lang)}</h2>
-    <p class="tb-note">{l(tb.note, lang)}</p>
+    <h2 id="tb-title" class="tb-title">{tb.heading}</h2>
+    <p class="tb-note">{tb.note}</p>
   </div>
   <div class="tb-rows" role="list">
     {rows.map((row) => (

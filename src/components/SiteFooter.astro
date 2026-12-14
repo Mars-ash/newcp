@@ -5,18 +5,13 @@
  * profile PDF (waits for a version fit to publish).
  */
 import { getEntry } from 'astro:content';
-import { l, ui, type Lang } from '../i18n';
+import { ui } from '../i18n';
 import { paths } from '../lib/site-nav';
 
-interface Props {
-  lang: Lang;
-}
-
-const { lang } = Astro.props;
 const site = (await getEntry('site', 'site'))?.data;
 const home = (await getEntry('homeScenes', 'home-scenes'))?.data;
 if (!site || !home) throw new Error('src/content/singletons/site.yaml or home-scenes.yaml is missing');
-const t = ui[lang];
+const t = ui;
 const tel = site.phone.replace(/\s+/g, '');
 const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${site.name}, ${site.address.replace(/\s*\n\s*/g, ' ')}`)}`;
 const certs = home.quality.badges.map((b) => b.name);
@@ -27,11 +22,11 @@ const year = new Date().getFullYear();
   <div class="ftr-frame">
     <div class="ftr-company">
       <p class="ftr-name">{site.name}</p>
-      <p class="ftr-tagline">{l(site.tagline, lang)}</p>
+      <p class="ftr-tagline">{site.tagline}</p>
       {certs.length > 0 && (
         <p class="ftr-certs">
           <span class="sr-only">{t.footer.certificates}: </span>
-          <a href={paths.quality(lang)}>{certs.join(' · ')}</a>
+          <a href={paths.quality}>{certs.join(' · ')}</a>
         </p>
       )}
     </div>
@@ -54,7 +49,7 @@ const year = new Date().getFullYear();
       </div>
       <div>
         <dt>{t.contact.hours}</dt>
-        <dd>{l(site.hours, lang)}</dd>
+        <dd>{site.hours}</dd>
       </div>
     </dl>
 

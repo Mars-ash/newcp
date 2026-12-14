@@ -1,10 +1,6 @@
 ref: 'Part wire forming'
 order: 7
 category: strip-wire-forming
-name:
-  id: Part wire forming
-  en: Wire-formed parts
+name: Part wire forming
 photo: '@assets/images/products/group-wire.jpg'
-alt:
-  id: Kumpulan kait, ring dan pegas kawat
-  en: A set of wire hooks, rings and springs
+alt: Kumpulan kait, ring dan pegas kawat

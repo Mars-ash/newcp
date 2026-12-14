@@ -1,7 +1,5 @@
 ref: 'Komponen elektrik'
 order: 3
-name: { id: 'Komponen elektrik', en: 'Electrical parts' }
-intro:
-  id: Clamp, klip dan part forming kecil untuk produk elektrik.
-  en: Clamps, clips and small formed parts for electrical products.
+name: 'Komponen elektrik'
+intro: Clamp, klip dan part forming kecil untuk produk elektrik.
 processes: [stamping, forming]

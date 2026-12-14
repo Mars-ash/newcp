@@ -9,11 +9,9 @@ import ContactCta from '../components/ContactCta.astro';
 import Contents from '../components/inner/Contents.astro';
 import Opener, { type Figure } from '../components/inner/Opener.astro';
 import ToTop from '../components/inner/ToTop.astro';
-import type { Lang } from '../i18n';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
-  lang: Lang;
   /** <title>; the page's H1 is `heading`. */
   title: string;
   description: string;
@@ -30,15 +28,15 @@ interface Props {
   topic?: string;
 }
 
-const { lang, title, description, crumbs, heading, lead, figures, photo, alt, focus, parts, toc = [], topic } = Astro.props;
+const { title, description, crumbs, heading, lead, figures, photo, alt, focus, parts, toc = [], topic } = Astro.props;
 ---
 
-<BaseLayout lang={lang} title={title} description={description}>
-  <Opener lang={lang} crumbs={crumbs} title={heading} lead={lead} figures={figures} photo={photo} alt={alt} focus={focus} parts={parts} />
-  {toc.length > 1 && <Contents lang={lang} items={toc} />}
+<BaseLayout title={title} description={description}>
+  <Opener crumbs={crumbs} title={heading} lead={lead} figures={figures} photo={photo} alt={alt} focus={focus} parts={parts} />
+  {toc.length > 1 && <Contents items={toc} />}
   <slot />
-  <ContactCta lang={lang} topic={topic} />
-  <ToTop lang={lang} />
+  <ContactCta topic={topic} />
+  <ToTop />
 </BaseLayout>
 
 <script>

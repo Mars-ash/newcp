@@ -6,32 +6,29 @@
  */
 import { getEntry } from 'astro:content';
 import measuringArm from '@assets/images/quality/measuring-arm.jpg';
-import PageNext from '../../../components/inner/PageNext.astro';
-import Section from '../../../components/inner/Section.astro';
-import { l, langPaths, langTag, ui, type Lang } from '../../../i18n';
-import InnerPage from '../../../layouts/InnerPage.astro';
-import { isoDate, longDate } from '../../../lib/format';
-import { getNav, paths } from '../../../lib/site-nav';
+import PageNext from '../../components/inner/PageNext.astro';
+import Section from '../../components/inner/Section.astro';
+import { langTag, ui } from '../../i18n';
+import InnerPage from '../../layouts/InnerPage.astro';
+import { isoDate, longDate } from '../../lib/format';
+import { getNav, paths } from '../../lib/site-nav';
 
-export const getStaticPaths = langPaths;
-
-const lang = Astro.params.lang as Lang;
-const t = ui[lang];
+const t = ui;
 const tq = t.pages.quality;
 const [policy, home, site, nav] = await Promise.all([
   getEntry('qualityPolicy', 'quality-policy'),
   getEntry('homeScenes', 'home-scenes'),
   getEntry('site', 'site'),
-  getNav(lang),
+  getNav(),
 ]);
 if (!policy || !home || !site) throw new Error('quality-policy.yaml, home-scenes.yaml or site.yaml is missing');
 const p = policy.data;
 const badges = home.data.quality.badges;
-const monthYear = new Intl.DateTimeFormat(langTag[lang], { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const monthYear = new Intl.DateTimeFormat(langTag, { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 const iso = badges.find((b) => b.name.startsWith('ISO'));
 const figures = [
-  ...(iso?.since ? [{ value: String(iso.since), label: lang === 'id' ? 'Bersertifikat ISO 9001 sejak' : 'ISO 9001 certified since' }] : []),
+  ...(iso?.since ? [{ value: String(iso.since), label: 'Bersertifikat ISO 9001 sejak' }] : []),
   ...badges
     .filter((b) => b.validUntil)
     .map((b) => ({ value: monthYear.format(b.validUntil!), label: `${b.name}, ${tq.validUntil.toLowerCase()}` })),
@@ -45,7 +42,7 @@ const certRows: { label: string; mono: boolean; cell: (b: Badge) => string | nul
   {
     label: tq.validUntil,
     mono: false,
-    cell: (b: Badge) => (b.validUntil ? longDate(b.validUntil, lang) : undefined),
+    cell: (b: Badge) => (b.validUntil ? longDate(b.validUntil) : undefined),
     date: (b: Badge) => (b.validUntil ? isoDate(b.validUntil) : undefined),
   },
 ];
@@ -58,18 +55,17 @@ const group = nav.find((g) => g.key === 'company')!;
 ---
 
 <InnerPage
-  lang={lang}
-  title={`${l(p.title, lang)} · ${site.data.name}`}
-  description={l(p.lead, lang)}
+  title={`${p.title} · ${site.data.name}`}
+  description={p.lead}
   crumbs={[
-    { label: t.nav.company, href: paths.company(lang) },
-    { label: l(p.title, lang), href: paths.quality(lang) },
+    { label: t.nav.company, href: paths.company },
+    { label: p.title, href: paths.quality },
   ]}
-  heading={l(p.title, lang)}
-  lead={l(p.lead, lang)}
+  heading={p.title}
+  lead={p.lead}
   figures={figures}
   photo={measuringArm}
-  alt={lang === 'id' ? 'Lengan ukur Hexagon memeriksa part' : 'A Hexagon measuring arm checking a part'}
+  alt={'Lengan ukur Hexagon memeriksa part'}
   focus="50% 35%"
   toc={toc}
 >
@@ -78,7 +74,7 @@ const group = nav.find((g) => g.key === 'company')!;
       {p.points.map((point, i) => (
         <li class="policy-item">
           <span class="policy-n tabular" aria-hidden="true">{i + 1}</span>
-          <p>{l(point, lang)}</p>
+          <p>{point}</p>
         </li>
       ))}
     </ol>
@@ -109,17 +105,17 @@ const group = nav.find((g) => g.key === 'company')!;
           ))}
         </tbody>
       </table>
-      {badges.filter((b) => b.scope?.[lang]).map((b) => (
+      {badges.filter((b) => b.scope).map((b) => (
         <p class="cert-scope">
           <span class="cert-scope-label">{tq.scope} {b.name}</span>
-          {b.scope![lang]}
+          {b.scope}
         </p>
       ))}
-      <a href={paths.facility(lang, 'quality-control')} class="certs-link">{tq.measuringLink}</a>
+      <a href={paths.facility('quality-control')} class="certs-link">{tq.measuringLink}</a>
     </div>
   </section>
 
-  <PageNext lang={lang} links={group.links} current={paths.quality(lang)} />
+  <PageNext links={group.links} current={paths.quality} />
 </InnerPage>
 
 <style>

@@ -1,14 +1,10 @@
 ref: 'Tutup food tray'
 order: 2
 category: food-tray
-name:
-  id: Tutup food tray
-  en: Tray cover
+name: Tutup food tray
 material: 'SUS304'
 thickness: 0.5
 wire: false
 example: true
 photo: '@assets/images/products/tray-cover.png'
-alt:
-  id: Tutup food tray
-  en: Tray cover
+alt: Tutup food tray
