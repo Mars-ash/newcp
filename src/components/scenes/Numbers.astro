@@ -3,8 +3,8 @@
  * H2 "Proof in numbers" (PRD §7.1, §8.2). Four figures that count with scroll progress and
  * count back when scrolling up; a green rule above each one fills as it counts.
  * No pin: each figure counts while it rises through the bottom third of the screen, so it shows
- * its true value by the time it reaches the reading area. A year is never counted (a counting
- * year is a wrong year): it stays final while its rule fills.
+ * its true value by the time it reaches the reading area. A year rolls forward from 50 years
+ * earlier instead of from 0, so it always reads as a four-digit year.
  * Reduced motion and no JS: the final figures, rules full.
  * Screen readers get the final figure only (.sr-only); the counting copy is aria-hidden.
  */
@@ -178,7 +178,7 @@ const figures = home.numbers.map((n) => {
         maximumFractionDigits: decimals,
         useGrouping: false,
       });
-      // A year is shown as it is (only its rule fills); anything else counts up from 0.
+      // A year rolls forward from 50 years earlier (1955 → 2005); anything else counts up from 0.
       const isYear = Number.isInteger(to) && to >= 1900 && to <= thisYear;
       const state = { v: to };
       let shown = out.dataset.final!;
@@ -190,7 +190,7 @@ const figures = home.numbers.map((n) => {
         state.v = to;
         out.textContent = shown = out.dataset.final!;
       };
-      return { item, fill: item.querySelector<HTMLElement>('.num-fill')!, state, from: isYear ? to : 0, to, render, reset };
+      return { item, fill: item.querySelector<HTMLElement>('.num-fill')!, state, from: isYear ? to - 50 : 0, to, render, reset };
     });
 
     gsap.matchMedia().add(MOTION, () => {
