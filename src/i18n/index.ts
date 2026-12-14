@@ -24,6 +24,16 @@ export const ui = {
     allProducts: 'Semua produk',
   },
   breadcrumb: 'Lokasi halaman',
+  notFound: {
+    title: 'Halaman tidak ditemukan',
+    lead: 'Alamat ini tidak ada di situs BMI. Tautannya mungkin dari website lama, atau ada salah ketik.',
+    opened: 'Alamat yang dibuka',
+    /** The closest page, when the address resembles one: 'Buka ' + its name. */
+    open: 'Buka',
+    home: 'Ke Beranda',
+    pages: 'Semua halaman',
+    homeNote: 'Ringkasan BMI: angka, alur produksi, kapabilitas, kualitas dan pelanggan.',
+  },
   onThisPage: 'Isi halaman',
   hero: { flowLink: 'Lihat alur produksi' },
   scene: {
