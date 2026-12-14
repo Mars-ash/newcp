@@ -47,6 +47,11 @@ import { ui } from '../../i18n';
       transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
       visibility 0s;
   }
+  /* It floats over light and dark sections alike, so its ring sits inside its own graphite fill. */
+  .totop:focus-visible {
+    --focus-ring: var(--color-brand-light);
+    outline-offset: -5px;
+  }
   .totop svg {
     width: 22px;
     height: 22px;

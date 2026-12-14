@@ -24,6 +24,15 @@
 }
 
 @layer base {
+  /*
+   * Keyboard focus ring, by the Two Greens Rule: brand on light grounds (5.5:1 on paper),
+   * brand-light on dark ones (5.8:1 on graphite). Every component with a graphite ground sets
+   * --focus-ring to brand-light on its root; brand-light on paper is only 3.0:1.
+   */
+  :root {
+    --focus-ring: var(--color-brand);
+  }
+
   html {
     background: var(--color-paper);
     color: var(--color-ink);
@@ -32,7 +41,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brand-light);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 3px;
   }
 
