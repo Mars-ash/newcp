@@ -5,13 +5,11 @@
  * No pin: each figure counts while it rises through the bottom third of the screen, so it shows
  * its true value by the time it reaches the reading area. A year is never counted (a counting
  * year is a wrong year): it stays final while its rule fills.
- * Under the figures, one line of proof: the main certificate and the direct customers, linked
- * to their sections further down.
  * Reduced motion and no JS: the final figures, rules full.
  * Screen readers get the final figure only (.sr-only); the counting copy is aria-hidden.
  */
 import { getEntry } from 'astro:content';
-import { l, langTag, ui, type Lang } from '../../i18n';
+import { l, langTag, type Lang } from '../../i18n';
 
 interface Props {
   lang: Lang;
@@ -30,14 +28,6 @@ const figures = home.numbers.map((n) => {
   }).format(n.value);
   return { ...n, decimals, text };
 });
-
-// Proof line: the first certificate and the customers (first three names, short form).
-const t = ui[lang];
-const cert = home.quality.badges[0];
-const names = home.trustedBy.names;
-const short = (name: string) => name.replace(/^PT\s+/i, '').replace(/\s+(Manufacturing\s+)?Indonesia$/i, '');
-const lead = names.slice(0, 3).map(short);
-const listed = lead.length > 1 ? `${lead.slice(0, -1).join(', ')} ${t.proof.and} ${lead[lead.length - 1]}` : lead[0];
 ---
 
 <section id="angka" class="num" aria-labelledby="num-title">
@@ -62,14 +52,6 @@ const listed = lead.length > 1 ? `${lead.slice(0, -1).join(', ')} ${t.proof.and}
         </div>
       ))}
     </dl>
-    <p class="num-proof">
-      {cert && (
-        <a href="#kualitas" class="num-proof-link">
-          <span><strong>{cert.name}</strong>{cert.since && ` ${t.proof.since} ${cert.since}`}</span>
-        </a>
-      )}
-      <a href="#pelanggan" class="num-proof-link">{t.proof.customers(names.length, listed)}</a>
-    </p>
   </div>
 </section>
 
@@ -161,33 +143,6 @@ const listed = lead.length > 1 ? `${lead.slice(0, -1).join(', ')} ${t.proof.and}
     line-height: 1.45;
     color: var(--color-muted);
   }
-  .num-proof {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 28px;
-    margin-top: 44px;
-    padding-top: 20px;
-    border-top: 1px solid var(--color-rule);
-  }
-  .num-proof-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: 1rem;
-    line-height: 1.4;
-    color: var(--color-ink);
-    text-decoration: underline;
-    text-decoration-color: var(--color-rule);
-    text-underline-offset: 5px;
-    transition: text-decoration-color 150ms;
-  }
-  .num-proof-link strong {
-    font-weight: 600;
-    color: var(--color-brand);
-  }
-  .num-proof-link:hover {
-    text-decoration-color: var(--color-brand);
-  }
 
   @media (min-width: 1024px) {
     .num-frame {
@@ -204,10 +159,6 @@ const listed = lead.length > 1 ? `${lead.slice(0, -1).join(', ')} ${t.proof.and}
     .num-label {
       max-width: 30ch;
       font-size: 1rem;
-    }
-    .num-proof {
-      margin-top: 56px;
-      font-size: 1.0625rem;
     }
   }
 

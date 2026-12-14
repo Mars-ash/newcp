@@ -51,11 +51,6 @@ export const ui = {
       hint: 'Scroll untuk membaliknya; berhenti scroll, part ikut berhenti.',
       skip: 'Lewati part 3D',
     },
-    proof: {
-      since: 'sejak',
-      customers: (count: number, names: string) => `${count} pelanggan langsung, termasuk ${names}`,
-      and: 'dan',
-    },
     pageNav: {
       label: 'Bagian halaman',
       progress: 'Posisi di halaman',
@@ -97,11 +92,6 @@ export const ui = {
     part: {
       hint: 'Scroll to turn it over; stop scrolling and the part stops too.',
       skip: 'Skip the 3D part',
-    },
-    proof: {
-      since: 'since',
-      customers: (count: number, names: string) => `${count} direct customers, including ${names}`,
-      and: 'and',
     },
     pageNav: {
       label: 'Page sections',
