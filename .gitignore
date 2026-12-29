@@ -31,6 +31,5 @@ pnpm-debug.log*
 # Impeccable design notes, kept on this machine only (not part of the site)
 DESIGN.md
 PRODUCT.md
-.impeccable/design.json
-.impeccable/design-full.md
-.impeccable/surfaces/
+.impeccable/
+.claude/
